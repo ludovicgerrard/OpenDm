@@ -71,9 +71,32 @@ const uid = (): string =>
   ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 /** Urls removed moments ago → a late payload for them must not recreate a card
- *  (the sticky slot can deliver a canceled parse's result after removal). */
-const REMOVE_TTL = 15_000
+ *  (the sticky slot can deliver a canceled parse's result after removal — the
+ *  backend `-J` subprocess is NOT killed by a frontend cancel, and a cold
+ *  yt-dlp parse can take far longer than 15 s). The TTL must outlive the
+ *  longest plausible parse (watchdog is 90 s); re-adding the same url still
+ *  works because `addLinks` creates the card first and the guard only fires
+ *  on the no-card path in `routeParse`. Keyed by url AND videoId (the same
+ *  video re-sent in another url form must not bypass it). */
+const REMOVE_TTL = 120_000
 const recentlyRemoved = new Map<string, number>()
+const recentlyRemovedVideos = new Map<string, number>()
+const guardRemoved = (it: BatchItem) => {
+  const now = Date.now()
+  recentlyRemoved.set(it.url, now)
+  const vid = it.info?.kind === 'ytdlp' ? it.info.videoId : undefined
+  if (vid) recentlyRemovedVideos.set(vid, now)
+}
+const wasRecentlyRemoved = (p: ParsePayload): boolean => {
+  const now = Date.now()
+  const u = recentlyRemoved.get(p.url)
+  if (u && now - u < REMOVE_TTL) return true
+  if (p.kind === 'ytdlp' && p.videoId) {
+    const v = recentlyRemovedVideos.get(p.videoId)
+    if (v && now - v < REMOVE_TTL) return true
+  }
+  return false
+}
 
 /** Watchdog: a 'parsing' card whose payload never arrives (the single slot was
  *  replaced by an extension send) would block `pump` forever — fail it and move
@@ -248,16 +271,16 @@ export const useStore = create<S>()(persist((set, get) => ({
   removeItem: (id) => {
     const it = get().batch.find(i => i.id === id)
     if (!it || it.status === 'starting') return // guarded in the UI too (§ card)
+    // every removed card is guarded (all statuses): a late payload — canceled
+    // parse result, classic HEAD-probe second payload — must not resurrect it
+    guardRemoved(it)
     if (it.status === 'parsing') {
-      // free the slot for the next card; a late payload for this url must not
-      // resurrect the card (recentlyRemoved covers the cancel-ack race)
-      recentlyRemoved.set(it.url, Date.now())
+      // free the slot for the next card
       void get().cancelParse()
     }
     if (it.jobId) {
       // the backend job outlives the card: kill the yt-dlp child (cancel flag →
       // the watch loop), drop the partials, and refresh so the Home row goes too
-      recentlyRemoved.set(it.url, Date.now())
       void api.remove([it.jobId], true)
       void get().refreshJobs()
     }
@@ -268,12 +291,21 @@ export const useStore = create<S>()(persist((set, get) => ({
   clearBatch: () => {
     // started cards hold real backend jobs — stopping the engine kills their
     // yt-dlp children (same contract as a single-card remove)
-    const jobs = get().batch.filter(i => i.jobId).map(i => i.jobId!)
+    const cards = get().batch
+    const jobs = cards.filter(i => i.jobId).map(i => i.jobId!)
     if (jobs.length) { void api.remove(jobs, true); void get().refreshJobs() }
-    set(s => ({
-      // cards mid-flight stay; waiting/ready/started/error cards go
-      batch: s.batch.filter(i => i.status === 'parsing' || i.status === 'starting'),
-    }))
+    // guard every cleared card so a late parse/probe payload cannot resurrect
+    // it; a parsing card is canceled too (no job exists yet, so removing it is
+    // safe). Only 'starting' cards stay — startItem is mid-flight and would
+    // orphan its backend job if the card vanished under it.
+    let hadParsing = false
+    for (const it of cards) {
+      if (it.status === 'starting') continue
+      if (it.status === 'parsing') hadParsing = true
+      guardRemoved(it)
+    }
+    set(s => ({ batch: s.batch.filter(i => i.status === 'starting') }))
+    if (hadParsing) void get().cancelParse()
   },
 
   setAuto: async (v) => {
@@ -325,8 +357,7 @@ export const useStore = create<S>()(persist((set, get) => ({
     const defaultFmt = (rows: ParsePayload['rows']) =>
       p.kind === 'ytdlp' ? String(auto ? pickAutoRow(rows ?? []) : 0) : ''
     if (!card) {
-      const removedAt = recentlyRemoved.get(p.url)
-      if (removedAt && Date.now() - removedAt < REMOVE_TTL) return false
+      if (wasRecentlyRemoved(p)) return false
       const item: BatchItem = {
         id: uid(), url: p.url,
         status: p.status === 'parsing' ? 'parsing' : p.status === 'error' ? 'error' : 'ready',
@@ -554,6 +585,7 @@ function tickBatch(get: () => S) {
     }
   }
   for (const [u, t] of recentlyRemoved) if (now - t > REMOVE_TTL) recentlyRemoved.delete(u)
+  for (const [v, t] of recentlyRemovedVideos) if (now - t > REMOVE_TTL) recentlyRemovedVideos.delete(v)
 }
 
 function mockTicker(get: () => S) {
