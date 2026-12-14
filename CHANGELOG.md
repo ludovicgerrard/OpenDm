@@ -15,6 +15,9 @@ engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
   (`TAURI_SIGNING_PRIVATE_KEY` secret; public key pinned in `tauri.conf.json`),
   and updates only become visible once a draft release is **published** —
   the test-first release gate is unchanged.
+- **Windows ships NSIS only** — the MSI (`perMachine` → `C:\Program Files`) is
+  no longer built: OpenDM's portable layout writes `tools/` + JSON state next
+  to the exe, which a standard user cannot do under `Program Files`.
 
 ## [1.1.0] — 2026-11-14
 
