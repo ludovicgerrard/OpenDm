@@ -6,6 +6,8 @@ crates/**/target/
 ext_priv.pem
 ext_key.txt
 *.pem
+*.key
+*.key.pub
 node_modules/
 crates/opdm-app/webui/dist/
 crates/opdm-app/gen/

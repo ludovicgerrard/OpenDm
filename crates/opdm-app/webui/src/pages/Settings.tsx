@@ -79,6 +79,22 @@ export default function SettingsPage() {
   const tog = (k: 'autoDownload' | 'sponsorBlock' | 'notifyInApp' | 'notifySystem' | 'restoreQueue' | 'embedSubs' | 'embedThumb' | 'embedMeta' | 'embedChapters' | 'integrateTakeover') =>
     <Switch checked={s[k]} onCheckedChange={v => set({ [k]: v } as Partial<Settings>)} />
   const togglePlugin = async (p: Plugin) => { setPBusy(p.id); try { p.installed ? await api.removePlugin(p.id) : await api.installPlugin(p.id); setPlugins(l => l.map(x => x.id === p.id ? { ...x, installed: !x.installed } : x)) } finally { setPBusy(null) } }
+  // ---- in-app updater: check → confirm → download/install (progress %) → relaunch ----
+  const [upd, setUpd] = useState('')           // status line under the Updates row
+  const [updBusy, setUpdBusy] = useState(false)
+  const checkUpdates = async () => {
+    setUpdBusy(true); setUpd('Checking…')
+    try {
+      const r = await api.checkAppUpdate()
+      if (!r.available) { setUpd(`OpenDM ${version} is up to date.`); return }
+      const ok = window.confirm(`OpenDM ${r.version} is available. Install now?\n\nDownloads will pause and the app will restart.`)
+      if (!ok) { setUpd(`Update ${r.version} ready — click “Check again” to install.`); return }
+      setUpd(`Downloading ${r.version}…`)
+      await api.installAppUpdate(pct => setUpd(pct == null ? `Downloading ${r.version}…` : `Downloading ${r.version}… ${pct}%`))
+      // Windows: installer exits the app (restartAfterInstall). Other platforms relaunch().
+    } catch (e) { setUpd(`Update check failed: ${e instanceof Error ? e.message : String(e)}`) }
+    finally { setUpdBusy(false) }
+  }
   const preview = s.filenameTemplate.replace(/%\((\w+)\)s/g, (_, k) => sample[k] ?? k)
 
   // ---- save draft (§7.3): explicit Save; never per keystroke ----
@@ -191,7 +207,7 @@ export default function SettingsPage() {
           <Group>
             <Row label="OpenDM version"><span className="text-sm text-muted-foreground">{version}</span></Row>
             <Row label="App data folder" hint="Settings, jobs and tools live next to OpenDM.exe"><span className="text-sm text-muted-foreground">Portable — next to the app</span></Row>
-            {CAP.appUpdate && <Row label="Updates"><Button variant="outline" onClick={() => void api.checkAppUpdate()}><RefreshCw />Check for updates</Button></Row>}
+            {CAP.appUpdate && <Row label="Updates" hint={upd || 'Signed updates from GitHub Releases'}><Button variant="outline" disabled={updBusy} onClick={() => void checkUpdates()}>{updBusy ? <Loader2 className="animate-spin" /> : <RefreshCw />}Check for updates</Button></Row>}
           </Group>
           {CAP.cli && <Group title="Command line"><div className="p-4"><pre className="overflow-auto rounded-md bg-secondary p-3 font-mono text-xs leading-relaxed">{`opendm --url "https://example.com/video" \\
   --cookies "/path/cookies.txt" --dir "/path/downloads" \\

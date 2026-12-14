@@ -6,6 +6,16 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.0] — 2026-12-14
+
+### Added
+- **In-app updater** — Settings → About → *Check for updates* checks the signed
+  `latest.json` on GitHub Releases (Tauri updater plugin, passive NSIS install,
+  progress + confirm, relaunch after install). Releases are signed in CI
+  (`TAURI_SIGNING_PRIVATE_KEY` secret; public key pinned in `tauri.conf.json`),
+  and updates only become visible once a draft release is **published** —
+  the test-first release gate is unchanged.
+
 ## [1.1.0] — 2026-11-14
 
 ### Added

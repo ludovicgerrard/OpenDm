@@ -19,6 +19,8 @@ fn main() {
                 let _ = w.set_focus();
             }
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         // close (X) hides the window into the tray — the engine keeps running;
         // the only real quit is the tray menu's Exit (see the tray setup below)
         .on_window_event(|window, event| {

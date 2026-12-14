@@ -51,6 +51,13 @@ const mockParse = (url: string): ParsePayload => {
   }
 }
 
+/* ---------- in-app updater (tauri-plugin-updater, signed GitHub releases) ---------- */
+// check() returns a backend Resource that must be kept alive until install or
+// explicitly closed; cache the pending one so the Settings page can confirm
+// before downloading/installing.
+type PendingUpdate = import('@tauri-apps/plugin-updater').Update
+let pendingUpdate: PendingUpdate | null = null
+
 /* ---------- the api object (method names are what the pages call) ---------- */
 export const api = {
   /** getVersion() from @tauri-apps/api/app (core app plugin). */
@@ -154,7 +161,31 @@ export const api = {
   installPlugin: async (_id: string): Promise<void> => {},
   removePlugin: async (_id: string): Promise<void> => {},
   openExtensionFolder: async () => {}, // hidden (CAP.extensionFolder)
-  checkAppUpdate: async (): Promise<{ available: boolean; version?: string }> => ({ available: false }), // hidden (CAP.appUpdate)
+  /** Checks the signed GitHub `latest.json` endpoint (plugins.updater in
+   *  tauri.conf.json). Caches the pending Update resource for installAppUpdate. */
+  checkAppUpdate: async (): Promise<{ available: boolean; version?: string; notes?: string }> => {
+    if (!isTauri) return { available: false }
+    const { check } = await import('@tauri-apps/plugin-updater')
+    if (pendingUpdate) { await pendingUpdate.close().catch(() => {}); pendingUpdate = null }
+    const update = await check()
+    if (!update) return { available: false }
+    pendingUpdate = update
+    return { available: true, version: update.version, notes: update.body }
+  },
+  /** Downloads + installs the cached update, then relaunches. On Windows the
+   *  installer exits the app itself (tray-Exit shutdown pauses jobs cleanly). */
+  installAppUpdate: async (onProgress?: (pct: number | null) => void): Promise<void> => {
+    if (!isTauri || !pendingUpdate) return
+    const update = pendingUpdate; pendingUpdate = null
+    let total = 0, done = 0
+    await update.downloadAndInstall((event) => {
+      if (event.event === 'Started') { total = event.data.contentLength ?? 0; onProgress?.(total ? 0 : null) }
+      else if (event.event === 'Progress') { done += event.data.chunkLength; onProgress?.(total ? Math.round((done / total) * 100) : null) }
+      else onProgress?.(100)
+    })
+    const { relaunch } = await import('@tauri-apps/plugin-process')
+    await relaunch()
+  },
   openDataDir: async () => {}, // hidden (needs backend addition B8/§10)
 }
 

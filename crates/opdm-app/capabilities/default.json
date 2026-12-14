@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Default capability for the main window: core plugins used by @tauri-apps/api (event listen/emit, app version, path). Application-defined commands do not need explicit permissions.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "updater:default", "process:allow-restart"]
 }

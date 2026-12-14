@@ -12,7 +12,6 @@ backend addition below, flip the flag, and wire the call in `webui/src/lib/tauri
 | `CAP.pickFolder` | **B4** | `tauri-plugin-dialog = "2"`, `.plugin(tauri_plugin_dialog::init())`, `capabilities/default.json` with `core:default` + `dialog:default`; frontend uses `@tauri-apps/plugin-dialog`. Then replace `api.pickFolder/pickFile` stubs. |
 | `CAP.maxConcurrent` / `CAP.fragmentThreads` / `CAP.speedLimit` / `CAP.proxy` / `CAP.cookies` / `CAP.postProcess` / `CAP.filenameTemplate` / `CAP.notifications` / `CAP.restoreQueue` / `CAP.autoStart` | **B5** | Settings fields + engine behavior (semaphore, --limit-rate, --proxy, cookies, post-process flags, -o template). Keep `#[serde(default)]`; make `save_settings` accept a struct instead of 5 positional args. |
 | `CAP.toolRemove` / `CAP.toolCustomPath` / `CAP.toolLatestCheck` | **B6** | `remove_tool`, `set_tool_path`, `check_tool_update` (GitHub releases API). Then wire `api.removeTool/checkTool/setToolPath` to real commands. |
-| `CAP.appUpdate` | — | tauri-plugin-updater; wire `api.checkAppUpdate`. |
 | `CAP.extensionFolder` | **B8/§10** | Ship the extension folder as a Tauri resource; `open_extension_folder` copies it to app data first. |
 | `CAP.plugins` | — | Plugin manager commands (`list_plugins`/`install_plugin`/`remove_plugin`) per docs/SETTINGS_PAGE.md §3. |
 | `CAP.cli` | — | tauri-plugin-cli (`--url`, `--cookies`, `--dir`, …); second invocation forwards to the running instance. |

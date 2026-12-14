@@ -20,7 +20,7 @@ export const CAP = {
   toolRemove: false,       // B6: remove_tool
   toolCustomPath: false,   // B6: set_tool_path
   toolLatestCheck: false,  // B6: check_tool_update
-  appUpdate: false,        // updater plugin
+  appUpdate: true,         // tauri-plugin-updater (+process relaunch), signed GitHub releases
   extensionFolder: false,  // B8/§10: bundled extension resources
   restoreQueue: false,     // B5: re-enqueue unfinished jobs at launch
   cli: false,              // tauri-plugin-cli
