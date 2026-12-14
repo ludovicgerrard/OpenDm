@@ -437,7 +437,7 @@ still allow missing-origin local clients.
     Home toolbar (doesn't scroll).
   - `overflow-auto` is allowed only in the DetailsPanel log `<pre>` and the
     Settings About code box.
-  - Batch tabs render in the header bell popup (`BatchPopup`, anchored under the bell); it auto-opens on a fresh card, hides via the bell, and closes itself when its last tab goes.
+  - Batch tabs render in the header bell modal (`BatchPopup`, centered dialog; backdrop-click/Escape/bell dismisses, last tab closing also closes it); it auto-opens on a fresh card.
 - Vite dev server: port **1420** strictPort; in a plain browser everything uses
   mocks (no backend needed). The mock payload deliberately carries 2160p/1440p
   rows above 1080p so `pickAutoRow` (auto quality = 1080p or closest lower) is

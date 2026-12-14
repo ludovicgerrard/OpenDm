@@ -52,6 +52,13 @@ export default function App() {
   useEffect(() => {
     if (batchAdded > seenBatch.current) { seenBatch.current = batchAdded; setPopupOpen(true) }
   }, [batchAdded])
+  // modal dismissal: Escape closes (click-outside is on the backdrop above)
+  useEffect(() => {
+    if (!popupOpen) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPopupOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [popupOpen])
   const theme = useStore(s => s.settings.theme)
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)')
@@ -82,11 +89,6 @@ export default function App() {
               <Bell className="size-5" />
               {batchCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{batchCount}</span>}
             </button>
-            {popupOpen && batchCount > 0 && (
-              <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(38rem,92vw)]">
-                <BatchPopup />
-              </div>
-            )}
           </div>
           {nav.map(n => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cn('relative rounded-md px-3 py-1.5 text-sm transition-colors', isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
@@ -98,6 +100,17 @@ export default function App() {
       <main key={loc.pathname} className="min-h-0 flex-1 overflow-hidden animate-in fade-in duration-200">
         {ready ? <Outlet /> : <BootSkeleton />}
       </main>
+      {/* Modal at the ROOT, not inside <header>: the header's backdrop-blur
+          (backdrop-filter) would make it the containing block for `fixed`
+          descendants, trapping the dialog in the header strip. */}
+      {popupOpen && batchCount > 0 && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pb-4 pt-[100px]" role="dialog" aria-modal="true" aria-label="New downloads">
+          <div className="absolute inset-0 bg-black/50 animate-in fade-in duration-200" onClick={() => setPopupOpen(false)} />
+          <div className="relative w-[min(47.5rem,94vw)]" onClick={e => e.stopPropagation()}>
+            <BatchPopup />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
