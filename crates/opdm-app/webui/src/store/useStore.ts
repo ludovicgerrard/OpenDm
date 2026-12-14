@@ -36,7 +36,7 @@ function trimTaskLogs(logs: string[]) {
 
 const STATE_STATUS = { 1: 'queued', 2: 'downloading', 3: 'paused', 4: 'completed', 5: 'failed' } as const
 
-/* ---------- batch list (New page, STEP2_BATCH_DOWNLOADS.md) ---------- */
+/* ---------- batch list (Home analyze section, formerly the New page) ---------- */
 
 export type BatchStatus = 'waiting' | 'parsing' | 'ready' | 'starting' | 'started' | 'error'
 
@@ -85,10 +85,10 @@ interface S {
   // mirrors of Rust-owned data (never persisted by the frontend)
   downloads: Download[]; settings: Settings; tools: Tool[]; channel: Channel
   parse: { seq: number; payload: ParsePayload | null } // sticky parse-slot mirror
-  // batch list (New page) — the slot only feeds it, cards are the source of truth
+  // batch list (Home analyze section) — the slot only feeds it, cards are the source of truth
   batch: BatchItem[]
   /** Bumped when an incoming payload CREATES a card (extension send). The App
-   *  watcher navigates to /new on it; probe updates never bump it (no yank). */
+   *  watcher navigates to Home on it; probe updates never bump it (no yank). */
   batchAdded: number
   logs: Record<string, string[]>                       // ring buffer per job
   // pure UI state
@@ -168,7 +168,7 @@ export const useStore = create<S>()(persist((set, get) => ({
         ready: true,
       }))
       // a payload left in the sticky slot becomes a card — but boot must NOT yank
-      // the user to /new (§8): route with navigate:false
+      // the user to Home (§8): route with navigate:false
       if (st.parse) get().routeParse(st.parse, { navigate: false })
       // tools are probed out-of-band (§2): the probe spawns managed binaries and
       // must never delay first paint — patch them in whenever the answer lands
@@ -204,7 +204,7 @@ export const useStore = create<S>()(persist((set, get) => ({
     return booting
   },
 
-  /* ---------- batch list (New page, STEP2_BATCH_DOWNLOADS.md) ---------- */
+  /* ---------- batch list (Home analyze section, formerly the New page) ---------- */
 
   addLinks: (text) => {
     const have = new Set(get().batch.map(i => i.url))
@@ -339,7 +339,7 @@ export const useStore = create<S>()(persist((set, get) => ({
         error: p.status === 'error' ? (p.error || 'Could not analyze this link.') : undefined,
       }
       // extension sends (any payload without a card) create one, newest at the
-      // TOP (§8); the App watcher navigates to /new on batchAdded. Boot passes
+      // TOP (§8); the App watcher navigates to Home on batchAdded. Boot passes
       // navigate:false (§8, no yank).
       set(s => ({
         batch: [item, ...s.batch],

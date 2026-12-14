@@ -1,21 +1,21 @@
-// New page as a batch list (STEP2_BATCH_DOWNLOADS.md): every link is a card —
-// thumbnail, status, per-card auto-download countdown, Details with the quality
-// / name / folder / size controls. Analysis runs sequentially through the single
-// sticky parse slot (store `pump`); cards match payloads by url (`routeParse`).
-// RULE: fade-only animations inside a `.scroll-y` page — the Details collapse
-// animates grid-template-rows 0fr→1fr, never slide-in-from-* (§8 flicker).
+// Batch analyze section, rendered at the top of the Home downloads list
+// (formerly the separate New page): every link is a card — thumbnail, status,
+// per-card auto-download countdown, Details with the quality / name / folder /
+// size controls. Analysis runs sequentially through the single sticky parse
+// slot (store `pump`); cards match payloads by url (`routeParse`).
+// RULE: fade-only animations inside a `.scroll-y` container — the Details
+// collapse animates grid-template-rows 0fr→1fr, never slide-in-from-* (§8).
 import { useEffect, useState } from 'react'
 import {
-  Link2, Search, Video, Music, FileIcon, Download, Clock, Check,
+  Video, Music, FileIcon, Download, Clock, Check,
   TriangleAlert, Loader2, ChevronDown, X, Pause, Play,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
 import { api } from '@/lib/tauri'
 import { useStore, type BatchItem } from '@/store/useStore'
-import { AUTO_MS, AUTO_SECONDS } from '@/lib/autoFormat'
+import { AUTO_MS } from '@/lib/autoFormat'
 import { bytes, duration } from '@/lib/format'
 import { host } from '@/lib/backend'
 import { cn } from '@/lib/utils'
@@ -87,7 +87,7 @@ function BatchCard({ it }: { it: BatchItem }) {
             {it.status === 'started' && it.jobState === 2 && <><Loader2 className="size-3.5 animate-spin" />Downloading…</>}
             {it.status === 'started' && it.jobState === 3 && <><Pause className="size-3.5" />Paused</>}
             {it.status === 'started' && it.jobState === 4 && <span className="flex items-center gap-1.5 text-ok"><Check className="size-3.5" />Completed</span>}
-            {it.status === 'started' && it.jobState === 5 && <span className="flex items-center gap-1.5 text-destructive"><TriangleAlert className="size-3.5 shrink-0" />Download failed — see Home</span>}
+            {it.status === 'started' && it.jobState === 5 && <span className="flex items-center gap-1.5 text-destructive"><TriangleAlert className="size-3.5 shrink-0" />Download failed</span>}
             {it.status === 'error' && <span className="flex min-w-0 items-center gap-1.5 text-destructive"><TriangleAlert className="size-3.5 shrink-0" /><span className="truncate">{it.error}</span></span>}
             {ready && meta && <span className="truncate">{meta}</span>}
           </div>
@@ -153,51 +153,31 @@ function BatchCard({ it }: { it: BatchItem }) {
   )
 }
 
-export default function NewDownload() {
+/** Analyze section for the top of Home: one card per link. Links are added
+ *  via the header paste box (App.tsx) or the browser extension — there is no
+ *  separate analyze form. (Auto download also lives in the header bar.)
+ *  Renders nothing while the batch is empty. */
+export function BatchSection() {
   const batch = useStore(s => s.batch)
-  const addLinks = useStore(s => s.addLinks)
   const clearBatch = useStore(s => s.clearBatch)
   const startItem = useStore(s => s.startItem)
-  const auto = useStore(s => s.settings.autoDownload)
-  const setAuto = useStore(s => s.setAuto)
-  const [url, setUrl] = useState('')
   const readyCards = batch.filter(i => i.status === 'ready')
 
+  if (batch.length === 0) return null
   return (
-    <div className="scroll-y h-full">
-      <div className="mx-auto max-w-3xl space-y-6 p-6">
-        <div>
-          <h1 className="text-xl font-semibold">New downloads</h1>
-          <p className="text-sm text-muted-foreground">Add one or more links. Nothing downloads until you confirm, or until the auto download countdown ends.</p>
-        </div>
-
-        <form onSubmit={e => { e.preventDefault(); const v = url.trim(); if (!v) return; setUrl(''); addLinks(v) }} className="flex gap-2">
-          <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a link (several links separated by spaces work too)" className="h-10" />
-          <Button type="submit" className="h-10" disabled={!url.trim()}><Search />Analyze</Button>
-        </form>
-
-        <label className="-mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm">
-          <Switch checked={auto} onCheckedChange={v => void setAuto(v === true)} />
-          Auto download <span className="text-muted-foreground">starts {AUTO_SECONDS} s after each analysis</span>
-        </label>
-
-        {batch.length === 0 ? (
-          <div className="grid place-items-center rounded-lg border border-dashed py-14 text-center text-sm text-muted-foreground animate-in fade-in duration-300">
-            <div><Link2 className="mx-auto mb-2 size-8" strokeWidth={1.25} />Your links will appear here</div>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">{batch.length} {batch.length === 1 ? 'link' : 'links'}</span>
-              <div className="flex gap-2">
-                {readyCards.length > 1 && <Button size="sm" variant="outline" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />Download all ({readyCards.length})</Button>}
-                <Button size="sm" variant="ghost" onClick={clearBatch}>Clear</Button>
-              </div>
+    <div className="space-y-3 border-b px-4 py-4">
+      {batch.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">{batch.length} {batch.length === 1 ? 'link' : 'links'} to download</span>
+            <div className="flex gap-2">
+              {readyCards.length > 1 && <Button size="sm" variant="outline" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />Download all ({readyCards.length})</Button>}
+              <Button size="sm" variant="ghost" onClick={clearBatch}>Clear</Button>
             </div>
-            {batch.map(it => <BatchCard key={it.id} it={it} />)}
           </div>
-        )}
-      </div>
+          {batch.map(it => <BatchCard key={it.id} it={it} />)}
+        </div>
+      )}
     </div>
   )
 }

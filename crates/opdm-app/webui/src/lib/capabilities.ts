@@ -3,7 +3,7 @@
 // call in lib/tauri.ts — do not delete the UI code.
 // restoreQueue / cli are extra flags beyond the doc's list, same idea.
 // (autoDownload is NOT gated: it is a real backend setting since the batch
-// feature — cfg.rs auto_download, toggled on the New page and in Settings.)
+// feature — cfg.rs auto_download, toggled in the header bar and in Settings.)
 export const CAP = {
   retry: false,            // B2: retry_job
   saveToFolder: false,     // B1: parse_confirm folder argument

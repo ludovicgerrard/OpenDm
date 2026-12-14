@@ -38,7 +38,7 @@ export type RawToolStatus = {
 export type RawSettings = {
   port: number; max_segments: number; download_dir: string
   user_agent: string; integrate_takeover: boolean; ytdlp_channel: string
-  auto_download: boolean // New page / Settings toggle (batch feature)
+  auto_download: boolean // header bar / Settings toggle (batch feature)
 }
 
 /** Parse-slot payload. Every entry point (extension, paste box, New button)

@@ -106,11 +106,10 @@ running window (also works when hidden in the tray).
 
 ```
 extension (WS add/takeover, NM fallback) ─┐
-header paste box (add_download)           ├→ parse slot (sticky, seq-ordered)
-New page Analyze                          ┘        │
+header paste box (add_download)           ─┴→ parse slot (sticky, seq-ordered)
                                             parse-state event / parse_state poll
                                                      ▼
-                                          UI /new page: name + quality pick
+                                          UI Home analyze section: name + quality pick
                                                      │ parse_confirm(url,kind,
                                                      │  filename,fmt,referer,cookies)
                                                      ▼
@@ -164,7 +163,7 @@ Nothing ever auto-downloads; the UI Download button calls `parse_confirm`.
 | `open_folder` | `id: Option<String>` | no id → the download dir |
 | `open_file` | `id` | may fail for yt-dlp jobs (no ext yet) |
 | `get_settings` | – | `{port, max_segments, download_dir, user_agent, integrate_takeover, ytdlp_channel, auto_download}` — **snake_case** |
-| `save_settings` | `port, maxSegments, downloadDir, userAgent, integrateTakeover, autoDownload` — **all 6 required** (`autoDownload` is `Option<bool>` on the Rust side, so the New page can persist just the flag with the same 5 mandatory values) | port ignored when `0`; segments clamped 1–16; create_dir_all |
+| `save_settings` | `port, maxSegments, downloadDir, userAgent, integrateTakeover, autoDownload` — **all 6 required** (`autoDownload` is `Option<bool>` on the Rust side, so the header auto-download toggle can persist just the flag with the same 5 mandatory values) | port ignored when `0`; segments clamped 1–16; create_dir_all |
 | `yt_status` | – | `{tools:[{tool,installed,runnable,version,path,source,is_managed,can_update}], channel}` — **async** (blocking pool; the probes spawn binaries); **parallel + cached** (`TOOL_CACHE`, invalidated by `invalidate_tool_cache()` on install start/end); each probe (`verify_executable`) is bounded to **15 s** and a **timeout is never cached** (`ProbeFailure::Timeout`) — the next `yt_status` retries, so cold-start slowness can't pin a false "not runnable". Measured cold starts: yt-dlp ~4 s (native path), ~10 s worst case — never call the unbounded `.output()` pattern again |
 
 **⚠️ Sync commands run on the MAIN thread.** Tauri executes non-async commands on the
@@ -207,7 +206,7 @@ Heavy commands must be `async fn` + `tauri::async_runtime::spawn_blocking` (see
 (`parsing` / `ready` / `error`) stamps the url **as the user gave it** — never
 the normalized form and never yt-dlp's canonical output. `yt_parse` used to
 leave the `parsing`/`error` payload's `url` empty and set `ready` to the
-normalized `-J` result, so the New page's url-matched routing spawned a phantom
+normalized `-J` result, so the Home section's url-matched routing spawned a phantom
 "Analyzing" card for every YouTube send (plus a second one when the canonical
 url differed, e.g. `youtu.be/…` or extension page urls with playlist params).
 `normalize_watch_url` stays internal (it only shapes the `-J` call);
@@ -337,11 +336,12 @@ still allow missing-origin local clients.
 ## 8. Frontend (`crates/opdm-app/webui`)
 
 - **Structure**: `main.tsx` (createHashRouter — safe on the custom protocol),
-  `App.tsx` (boot + `batchAdded` watcher → `/new` + header paste box → `addLinks`),
+  `App.tsx` (boot + `batchAdded` watcher → `/` (Home) + header paste box → `addLinks`),
   pages
-  `Home` (list + `DetailsPanel` in resizable panels), `NewDownload`
-  (**batch list** — one card per link, cards mirror the parse slot via
-  `routeParse`, see below), `Settings` (tools/general/downloads/network/
+  `Home` (downloads list + `DetailsPanel` in resizable panels, with the
+  **batch analyze section** (`components/BatchSection.tsx`, formerly the
+  `NewDownload` page) at the top of the list scroll — one card per link,
+  cards mirror the parse slot via `routeParse`, see below), `Settings` (tools/general/downloads/network/
   browser/about; output+plugins hidden). `lib/backend.ts` = raw contract types +
   mappers (`mapJob`, `mapSettings`, `mapTool` [4 tools → 3 cards, ffprobe merged
   into ffmpeg], `detailSegments`, `rowFmt`, `fullName`, `host`). `lib/tauri.ts` = the
@@ -352,7 +352,7 @@ still allow missing-origin local clients.
   header stay shared so rows keep aligning in both modes. Preference lives in
   the zustand store (`compactHome`) and IS persisted in `opendm-ui` (pure UI
   pref, top-level key — never inside Rust-owned `settings`, §4.1).
-- **New page = batch list (STEP2)**: cards live in `store.batch`
+- **Home analyze section = batch list (STEP2, formerly the New page)**: cards live in `store.batch`
   (`BatchItem`: status waiting/parsing/ready/starting/started/error, `info`
   payload snapshot, `name`, `fmt` = selected row INDEX as string, `deadline`).
   - `addLinks(text)` splits on spaces/commas/newlines, dedupes, appends waiting
@@ -430,7 +430,7 @@ still allow missing-origin local clients.
   (`retry`→B2, `saveToFolder`→B1, `pickFolder`→B4, the B5 settings set,
   `toolRemove/toolCustomPath/toolLatestCheck`→B6, `appUpdate`, `extensionFolder`,
   `plugins`, `cli`, `restoreQueue`). `autoDownload` is NOT gated — it is a real
-  backend setting since the batch feature (`cfg.rs auto_download`, New page +
+  backend setting since the batch feature (`cfg.rs auto_download`, header bar +
   Settings → Downloads). Full table in `TODO.md`.
 - **Animation rules** (regression guard — scrollbar flicker fix):
   - `html,body,#root { height:100%; overflow:hidden }`; scroll areas use
@@ -440,7 +440,7 @@ still allow missing-origin local clients.
     Home toolbar (doesn't scroll).
   - `overflow-auto` is allowed only in the DetailsPanel log `<pre>` and the
     Settings About code box.
-  - New page scrolls full-window-width (`.scroll-y` outer, centered column inner).
+  - The analyze section sits at the top of Home's downloads `.scroll-y` (full width); a fresh card scrolls it to top.
 - Vite dev server: port **1420** strictPort; in a plain browser everything uses
   mocks (no backend needed). The mock payload deliberately carries 2160p/1440p
   rows above 1080p so `pickAutoRow` (auto quality = 1080p or closest lower) is
