@@ -1,11 +1,11 @@
-// Batch analyze section, rendered at the top of the Home downloads list
-// (formerly the separate New page): every link is a card — thumbnail, status,
+// Analyze popup (header bell, App.tsx): every link is a TAB — little title +
+// close (×) per tab, the active tab shows its card below (thumbnail, status,
 // per-card auto-download countdown, Details with the quality / name / folder /
 // size controls. Analysis runs sequentially through the single sticky parse
 // slot (store `pump`); cards match payloads by url (`routeParse`).
 // RULE: fade-only animations inside a `.scroll-y` container — the Details
 // collapse animates grid-template-rows 0fr→1fr, never slide-in-from-* (§8).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Video, Music, FileIcon, Download, Clock, Check,
   TriangleAlert, Loader2, ChevronDown, X, Pause, Play,
@@ -153,31 +153,57 @@ function BatchCard({ it }: { it: BatchItem }) {
   )
 }
 
-/** Analyze section for the top of Home: one card per link. Links are added
- *  via the header paste box (App.tsx) or the browser extension — there is no
- *  separate analyze form. (Auto download also lives in the header bar.)
- *  Renders nothing while the batch is empty. */
-export function BatchSection() {
+const tabTitle = (it: BatchItem): string =>
+  it.name || it.info?.title || it.info?.filename || host(it.info?.url ?? it.url)
+
+/** Analyze popup for the header bell: a tab strip (little title + × per link)
+ *  with the active tab's card below. Downloading or clearing a tab removes it
+ *  (a started job lives on in the Home list); with no tabs the popup closes
+ *  (App renders it only while the batch is non-empty). Links are added via
+ *  the header paste box or the browser extension; auto download is the
+ *  header toggle. */
+export function BatchPopup() {
   const batch = useStore(s => s.batch)
   const clearBatch = useStore(s => s.clearBatch)
   const startItem = useStore(s => s.startItem)
+  const removeItem = useStore(s => s.removeItem)
   const readyCards = batch.filter(i => i.status === 'ready')
+  // follow the newest card: its tab activates when it is prepended
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const prevFirst = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    const first = batch[0]?.id
+    if (first && first !== prevFirst.current) { prevFirst.current = first; setActiveId(first) }
+  }, [batch])
+  const active = batch.find(i => i.id === activeId) ?? batch[0]
 
-  if (batch.length === 0) return null
+  if (!active) return null
   return (
-    <div className="space-y-3 border-b px-4 py-4">
-      {batch.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">{batch.length} {batch.length === 1 ? 'link' : 'links'} to download</span>
-            <div className="flex gap-2">
-              {readyCards.length > 1 && <Button size="sm" variant="outline" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />Download all ({readyCards.length})</Button>}
-              <Button size="sm" variant="ghost" onClick={clearBatch}>Clear</Button>
+    <div className="overflow-hidden rounded-xl border bg-card shadow-xl animate-in fade-in duration-200">
+      <div className="flex items-end gap-1 border-b bg-secondary/50 px-2 pt-2">
+        <div className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto">
+          {batch.map(it => (
+            <div key={it.id} onClick={() => setActiveId(it.id)} title={tabTitle(it)}
+              className={cn('flex shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border border-b-0 px-2.5 py-1.5 text-xs',
+                it.id === active.id ? 'border-border bg-card font-medium' : 'border-transparent text-muted-foreground hover:bg-accent/60')}>
+              <span className="max-w-28 truncate">{tabTitle(it)}</span>
+              {it.status === 'parsing' || it.status === 'starting'
+                ? <Loader2 className="size-3 shrink-0 animate-spin" />
+                : it.status === 'error' && <TriangleAlert className="size-3 shrink-0 text-destructive" />}
+              <button aria-label="Close tab" title="Close tab" disabled={it.status === 'starting'}
+                onClick={e => { e.stopPropagation(); removeItem(it.id) }}
+                className="rounded p-0.5 opacity-60 transition-opacity hover:opacity-100 disabled:pointer-events-none">
+                <X className="size-3.5" />
+              </button>
             </div>
-          </div>
-          {batch.map(it => <BatchCard key={it.id} it={it} />)}
+          ))}
         </div>
-      )}
+        {readyCards.length > 1 && <Button size="sm" variant="outline" className="mb-1 shrink-0" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />All ({readyCards.length})</Button>}
+        <Button size="sm" variant="ghost" className="mb-1 shrink-0" onClick={clearBatch}>Clear</Button>
+      </div>
+      <div className="max-h-[62vh] overflow-y-auto p-2">
+        <BatchCard key={active.id} it={active} />
+      </div>
     </div>
   )
 }

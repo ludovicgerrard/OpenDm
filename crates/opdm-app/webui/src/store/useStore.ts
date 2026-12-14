@@ -36,7 +36,7 @@ function trimTaskLogs(logs: string[]) {
 
 const STATE_STATUS = { 1: 'queued', 2: 'downloading', 3: 'paused', 4: 'completed', 5: 'failed' } as const
 
-/* ---------- batch list (Home analyze section, formerly the New page) ---------- */
+/* ---------- batch list (bell popup tabs, formerly the New page) ---------- */
 
 export type BatchStatus = 'waiting' | 'parsing' | 'ready' | 'starting' | 'started' | 'error'
 
@@ -108,7 +108,7 @@ interface S {
   // mirrors of Rust-owned data (never persisted by the frontend)
   downloads: Download[]; settings: Settings; tools: Tool[]; channel: Channel
   parse: { seq: number; payload: ParsePayload | null } // sticky parse-slot mirror
-  // batch list (Home analyze section) — the slot only feeds it, cards are the source of truth
+  // batch list (bell popup tabs) — the slot only feeds it, cards are the source of truth
   batch: BatchItem[]
   /** Bumped when an incoming payload CREATES a card (extension send). The App
    *  watcher navigates to Home on it; probe updates never bump it (no yank). */
@@ -227,7 +227,7 @@ export const useStore = create<S>()(persist((set, get) => ({
     return booting
   },
 
-  /* ---------- batch list (Home analyze section, formerly the New page) ---------- */
+  /* ---------- batch list (bell popup tabs, formerly the New page) ---------- */
 
   addLinks: (text) => {
     const have = new Set(get().batch.map(i => i.url))
@@ -329,15 +329,17 @@ export const useStore = create<S>()(persist((set, get) => ({
     if (!it || it.status !== 'ready' || !it.info) return
     get().patchItem(id, { status: 'starting', deadline: null, parsingSince: undefined })
     try {
-      const jobId = await get().startDownload({
+      await get().startDownload({
         url: it.info.url, kind: it.info.kind,
         filename: it.name.trim(), dir: it.dir,
         fmt: it.info.kind === 'ytdlp' ? rowFmt(it.info.rows?.[Number(it.fmt) || 0]) : '',
         referer: it.info.referer, cookies: it.info.cookies,
       })
-      // the card keeps the backend job id: Pause/Resume/Remove on the card
-      // drive that job (and removing the card must stop the download)
-      get().patchItem(id, { status: 'started', jobId, jobState: 2 })
+      // the tab closes once the job is queued: the job lives on in the Home
+      // list (Pause/Resume via DetailsPanel). Guard first so a late probe
+      // payload cannot resurrect the just-downloaded link as a new tab.
+      guardRemoved(it)
+      set(s => ({ batch: s.batch.filter(i => i.id !== id) }))
     } catch (e) {
       get().patchItem(id, { status: 'error', error: String(e) })
     }

@@ -109,7 +109,7 @@ extension (WS add/takeover, NM fallback) ─┐
 header paste box (add_download)           ─┴→ parse slot (sticky, seq-ordered)
                                             parse-state event / parse_state poll
                                                      ▼
-                                          UI Home analyze section: name + quality pick
+                                          UI bell popup tab: name + quality pick
                                                      │ parse_confirm(url,kind,
                                                      │  filename,fmt,referer,cookies)
                                                      ▼
@@ -336,12 +336,12 @@ still allow missing-origin local clients.
 ## 8. Frontend (`crates/opdm-app/webui`)
 
 - **Structure**: `main.tsx` (createHashRouter — safe on the custom protocol),
-  `App.tsx` (boot + `batchAdded` watcher → `/` (Home) + header paste box → `addLinks`),
+  `App.tsx` (boot + `batchAdded` watcher → bell popup + header paste box → `addLinks`),
   pages
   `Home` (downloads list + `DetailsPanel` in resizable panels, with the
-  **batch analyze section** (`components/BatchSection.tsx`, formerly the
-  `NewDownload` page) at the top of the list scroll — one card per link,
-  cards mirror the parse slot via `routeParse`, see below), `Settings` (tools/general/downloads/network/
+  **bell popup** (`components/BatchPopup.tsx`, formerly the `NewDownload`
+  page) — one tab per link under the header bell (badge = tab count), cards
+  mirror the parse slot via `routeParse`, see below), `Settings` (tools/general/downloads/network/
   browser/about; output+plugins hidden). `lib/backend.ts` = raw contract types +
   mappers (`mapJob`, `mapSettings`, `mapTool` [4 tools → 3 cards, ffprobe merged
   into ffmpeg], `detailSegments`, `rowFmt`, `fullName`, `host`). `lib/tauri.ts` = the
@@ -352,7 +352,7 @@ still allow missing-origin local clients.
   header stay shared so rows keep aligning in both modes. Preference lives in
   the zustand store (`compactHome`) and IS persisted in `opendm-ui` (pure UI
   pref, top-level key — never inside Rust-owned `settings`, §4.1).
-- **Home analyze section = batch list (STEP2, formerly the New page)**: cards live in `store.batch`
+- **Bell popup tabs = batch list (STEP2, formerly the New page)**: cards live in `store.batch`
   (`BatchItem`: status waiting/parsing/ready/starting/started/error, `info`
   payload snapshot, `name`, `fmt` = selected row INDEX as string, `deadline`).
   - `addLinks(text)` splits on spaces/commas/newlines, dedupes, appends waiting
@@ -377,16 +377,13 @@ still allow missing-origin local clients.
     extension send — a late success still revives them). Per-card countdown UI
     re-renders on a 100 ms local tick; card edits (`fmt`/`name`) cancel ONLY
     that card (`deadline: null`); `removeItem` of a parsing card cancels the
-    parse and guards the url in `recentlyRemoved` (15 s) so its late payload
-    can't resurrect the card.
-  - **Cards own their backend job** (`jobId` + `jobState` mirror on the card):
-    `startDownload` returns the `parse_confirm` job id, `startItem` stores it,
-    and `applyJobEvent`/`refreshJobs` keep `jobState` honest (event mirror +
-    1.5 s list reconcile). Started cards get **Pause/Resume** buttons
-    (`pause_job`/`resume_job`) and reflect Downloading/Paused/Completed/Failed;
-    removing a started card (X) or **Clear** stops the real job
-    (`remove_job` + delete partials) — the download does NOT outlive its card.
-    (Was the "delete continues in background" bug: cards were frontend-only.)
+    parse and guards the url+videoId in `recentlyRemoved` (120 s) so its late
+    payload can't resurrect the card.
+  - **Download closes the tab**: `startItem` success removes the card from the
+    batch (+ guard) — the job lives on in the Home list (Pause/Resume via
+    `DetailsPanel`). Tabs therefore only hold not-yet-started links
+    (waiting/parsing/ready/error); the bell badge = tab count. (Previously
+    started cards stayed and owned their job — removed with the popup model.)
   - Auto quality = `lib/autoFormat.ts` `pickAutoRow`: **1080p or the closest
     lower, never audio-only** (row labels look like `1080p — video only…`;
     regex `(\d{3,4})p|x(\d{3,4})\b`; fallback first video row, then best row).
@@ -440,7 +437,7 @@ still allow missing-origin local clients.
     Home toolbar (doesn't scroll).
   - `overflow-auto` is allowed only in the DetailsPanel log `<pre>` and the
     Settings About code box.
-  - The analyze section sits at the top of Home's downloads `.scroll-y` (full width); a fresh card scrolls it to top.
+  - Batch tabs render in the header bell popup (`BatchPopup`, anchored under the bell); it auto-opens on a fresh card, hides via the bell, and closes itself when its last tab goes.
 - Vite dev server: port **1420** strictPort; in a plain browser everything uses
   mocks (no backend needed). The mock payload deliberately carries 2160p/1440p
   rows above 1080p so `pickAutoRow` (auto quality = 1080p or closest lower) is

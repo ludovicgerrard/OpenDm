@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Link2, ArrowDown } from 'lucide-react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link2, ArrowDown, Bell } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { useStore } from '@/store/useStore'
+import { BatchPopup } from '@/components/BatchPopup'
 import { cn } from '@/lib/utils'
 
-const nav = [{ to: '/', label: 'Home' }, { to: '/settings', label: 'Settings' }]
+// Home needs no nav entry (it is the index route); the header's right cell is
+// the notification bell (analyze popup) + Settings.
+const nav = [{ to: '/settings', label: 'Settings' }]
 
 // Boot skeleton: mimics the Home list rows (fade-in container + pulsing bars).
 // RULE: fade/pulse only — never `slide-in-from-*` inside a scroll container (§8 flicker).
@@ -31,11 +34,14 @@ function BootSkeleton() {
 
 export default function App() {
   const boot = useStore(s => s.boot); const ready = useStore(s => s.ready)
-  // batch cards: an incoming payload that CREATES a card (extension send) lands
-  // on Home (analyze section on top) — probe updates never create cards, so
-  // nothing yanks mid-review (§8)
+  // batch cards: an incoming payload that CREATES a card (extension send)
+  // opens the bell popup — probe updates never create cards, so nothing
+  // yanks mid-review (§8). The popup hides again via the bell, or by itself
+  // when its last tab goes (cleared / downloaded).
   const batchAdded = useStore(s => s.batchAdded)
-  const [url, setUrl] = useState(''); const navigate = useNavigate(); const loc = useLocation()
+  const batchCount = useStore(s => s.batch.length)
+  const [popupOpen, setPopupOpen] = useState(false)
+  const [url, setUrl] = useState(''); const loc = useLocation()
   // auto download lives in the header (left cell, where the wordmark was) —
   // always visible, mirrors Settings → Downloads; per-card countdowns start
   // on ready cards when it is on (store.setAuto)
@@ -44,18 +50,18 @@ export default function App() {
   const seenBatch = useRef(0)
   useEffect(() => { void boot() }, [boot])
   useEffect(() => {
-    if (batchAdded > seenBatch.current) { seenBatch.current = batchAdded; navigate('/') }
-  }, [batchAdded, navigate])
+    if (batchAdded > seenBatch.current) { seenBatch.current = batchAdded; setPopupOpen(true) }
+  }, [batchAdded])
   const theme = useStore(s => s.settings.theme)
   useEffect(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)')
     const apply = () => document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'auto' && mq.matches))
     apply(); mq.addEventListener('change', apply); return () => mq.removeEventListener('change', apply)
   }, [theme])
-  // header paste box: multi-links land in the batch, then navigate (§5)
+  // header paste box: multi-links land in the batch and open the popup (§5)
   const submit = (e: React.FormEvent) => {
     e.preventDefault(); const u = url.trim(); if (!u) return
-    setUrl(''); useStore.getState().addLinks(u); navigate('/')
+    setUrl(''); useStore.getState().addLinks(u); setPopupOpen(true)
   }
   return (
     <div className="flex h-screen flex-col">
@@ -69,7 +75,19 @@ export default function App() {
           <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a link to download" className="h-10 rounded-full pl-9 pr-10 transition-shadow focus-visible:shadow-[0_0_0_4px_color-mix(in_oklch,var(--primary)_15%,transparent)]" />
           <button type="submit" aria-label="Analyze link" className={cn('absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-primary text-primary-foreground transition-all', url ? 'scale-100 opacity-100' : 'scale-75 opacity-0 pointer-events-none')}><ArrowDown className="size-4 -rotate-90" /></button>
         </form>
-        <nav className="flex justify-end gap-1">
+        <nav className="flex items-start justify-end gap-1">
+          <div className="relative">
+            <button type="button" aria-label="New downloads" title="New downloads" onClick={() => setPopupOpen(o => !o)}
+              className={cn('relative rounded-md p-2 transition-colors', popupOpen && batchCount > 0 ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
+              <Bell className="size-5" />
+              {batchCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{batchCount}</span>}
+            </button>
+            {popupOpen && batchCount > 0 && (
+              <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-[min(38rem,92vw)]">
+                <BatchPopup />
+              </div>
+            )}
+          </div>
           {nav.map(n => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cn('relative rounded-md px-3 py-1.5 text-sm transition-colors', isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
               {({ isActive }) => <>{n.label}<span className={cn('absolute inset-x-3 -bottom-[13px] h-0.5 origin-left rounded bg-primary transition-transform duration-300', isActive ? 'scale-x-100' : 'scale-x-0')} /></>}

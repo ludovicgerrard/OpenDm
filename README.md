@@ -17,9 +17,9 @@ Everything runs on your machine: no accounts, no telemetry, no cloud.
   integration and running downloads keep working while the window is hidden.
 - **Video sites** — YouTube watch/shorts/embed pages are parsed by yt-dlp; you pick a
   quality (1080p, audio-only, …) in the app, then download.
-- **Batch links** — the Home list's analyze section holds a card per link (paste several at once, or
-  send them from the extension); each shows its quality, name and estimated size
-  in Details, and "Download all" starts every analyzed card.
+- **Batch links** — the header bell popup holds a tab per link (paste several at once, or
+  send them from the extension); each tab shows its quality, name and estimated size
+  in Details, and closes when you download or clear it. The bell badge counts waiting links.
 - **Auto download** — one toggle (header bar / Settings → Downloads): 5 s after a
   link is analyzed it downloads by itself at 1080p, or the closest lower quality
   (never audio-only). YouTube always waits for the quality list first.
