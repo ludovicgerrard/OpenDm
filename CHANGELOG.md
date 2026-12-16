@@ -6,6 +6,13 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.9] — 2026-12-16
+
+### Changed
+- Test release for the in-app updater. Bundles the 1.2.1–1.2.8 UI normalization
+  (single 12 px type scale, consistent spacing/buttons/switches, compact bars,
+  pinned panel headers) and the yt-dlp speed fix. No new behavior in this bump.
+
 ## [1.2.8] — 2026-12-16
 
 ### Fixed
