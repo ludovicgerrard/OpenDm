@@ -6,6 +6,15 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.7] — 2026-12-16
+
+### Changed
+- **Pinned panel headers** — the detail panel keeps its title and action buttons
+  fixed while only its body scrolls; the analyze popup does the same for the
+  card head (thumbnail, title, Download/Details), with only the expanded detail
+  area scrolling.
+- Modal buttons now use the same compact 24 px size as the detail toolbar.
+
 ## [1.2.6] — 2026-12-16
 
 ### Changed

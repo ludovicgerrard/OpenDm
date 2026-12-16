@@ -34,7 +34,9 @@ export function DetailsPanel() {
   }
   const doRemove = (deleteFiles: boolean) => { setConfirmDel(false); void remove([d.id], deleteFiles) }
   return (
-    <div key={d.id} className="scroll-y flex h-full animate-in fade-in flex-col gap-2 p-3 duration-200">
+    <div key={d.id} className="flex h-full animate-in fade-in flex-col duration-200">
+      {/* fixed head: title, badge and actions never scroll */}
+      <div className="shrink-0 border-b px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">{fullName(d)}</h2>
         <StatusBadge status={d.status} />
@@ -54,6 +56,9 @@ export function DetailsPanel() {
               </span>}
         </div>
       </div>
+      </div>
+      {/* only the detail body scrolls */}
+      <div className="scroll-y min-h-0 flex-1 space-y-2 p-3">
       <div>
         <div className="mb-2 flex justify-between text-xs text-muted-foreground">
           <span>{p.toFixed(1)}%</span>
@@ -72,6 +77,7 @@ export function DetailsPanel() {
             {!isYtdlp ? 'No log for this download type.' : (log?.join('\n') || 'No output yet.')}
           </pre>
         </div>
+      </div>
       </div>
     </div>)
 }

@@ -101,22 +101,22 @@ function BatchCard({ it }: { it: BatchItem }) {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {counting && <Button size="sm" variant="outline" onClick={() => edit({ deadline: null })}>Cancel</Button>}
-          {ready && !counting && <Button size="sm" onClick={() => void startItem(it.id)} disabled={!it.name.trim()}><Download />Download</Button>}
+          {counting && <Button size="xs" variant="outline" onClick={() => edit({ deadline: null })}>Cancel</Button>}
+          {ready && !counting && <Button size="xs" onClick={() => void startItem(it.id)} disabled={!it.name.trim()}><Download />Download</Button>}
           {it.status === 'started' && it.jobId && it.jobState === 2 &&
-            <Button size="sm" variant="outline" onClick={() => void api.pause(it.jobId!)}><Pause />Pause</Button>}
+            <Button size="xs" variant="outline" onClick={() => void api.pause(it.jobId!)}><Pause />Pause</Button>}
           {it.status === 'started' && it.jobId && it.jobState === 3 &&
-            <Button size="sm" variant="outline" onClick={() => void api.resume(it.jobId!)}><Play />Resume</Button>}
-          <Button size="sm" variant="outline" disabled={!ready} aria-expanded={it.open} onClick={() => patchItem(it.id, { open: !it.open })}>
+            <Button size="xs" variant="outline" onClick={() => void api.resume(it.jobId!)}><Play />Resume</Button>}
+          <Button size="xs" variant="outline" disabled={!ready} aria-expanded={it.open} onClick={() => patchItem(it.id, { open: !it.open })}>
             Details<ChevronDown className={cn('transition-transform duration-300', it.open && 'rotate-180')} />
           </Button>
-          <Button size="icon" variant="ghost" aria-label="Remove" disabled={it.status === 'starting'} onClick={() => removeItem(it.id)}><X /></Button>
+          <Button size="xsIcon" variant="ghost" aria-label="Remove" disabled={it.status === 'starting'} onClick={() => removeItem(it.id)}><X /></Button>
         </div>
       </div>
       <div className={cn('grid transition-[grid-template-rows] duration-300', it.open && ready ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
         <div className="min-h-0 overflow-hidden">
           {ready && info && (
-            <div className="space-y-3 border-t p-3">
+            <div className="scroll-y max-h-[42vh] space-y-3 overflow-y-auto border-t p-3">
               {info.kind === 'ytdlp' && <div className="space-y-2">
                 <Label>Quality</Label>
                 <div className="grid gap-2" role="radiogroup">
@@ -198,10 +198,10 @@ export function BatchPopup() {
             </div>
           ))}
         </div>
-        {readyCards.length > 1 && <Button size="sm" variant="outline" className="mb-2 shrink-0" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />All ({readyCards.length})</Button>}
-        <Button size="sm" variant="ghost" className="mb-2 shrink-0" onClick={clearBatch}>Clear</Button>
+        {readyCards.length > 1 && <Button size="xs" variant="outline" className="mb-2 shrink-0" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />All ({readyCards.length})</Button>}
+        <Button size="xs" variant="ghost" className="mb-2 shrink-0" onClick={clearBatch}>Clear</Button>
       </div>
-      <div className="max-h-[62vh] overflow-y-auto p-2">
+      <div className="p-2">
         <BatchCard key={active.id} it={active} />
       </div>
     </div>

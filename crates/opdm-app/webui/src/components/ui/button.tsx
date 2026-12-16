@@ -5,5 +5,5 @@ const v = cva('inline-flex shrink-0 items-center justify-center gap-2 whitespace
   variants: { variant: { default: 'bg-primary text-primary-foreground hover:bg-primary/90', outline: 'border bg-card hover:bg-accent', ghost: 'hover:bg-accent', destructive: 'bg-destructive text-white hover:bg-destructive/90' },
     // one standard action-button size: 32 px tall, 12 px side padding; 32 px icon button.
     // xs (24 px) is only for the compact detail-panel toolbar.
-    size: { default: 'h-8 px-3', sm: 'h-8 px-3', lg: 'h-8 px-3', icon: 'size-8', xs: 'h-6 px-2 [&_svg]:size-3' } }, defaultVariants: { variant: 'default', size: 'default' } })
+    size: { default: 'h-8 px-3', sm: 'h-8 px-3', lg: 'h-8 px-3', icon: 'size-8', xs: 'h-6 px-2 [&_svg]:size-3', xsIcon: 'size-6 [&_svg]:size-3' } }, defaultVariants: { variant: 'default', size: 'default' } })
 export const Button = ({ className, variant, size, ...p }: React.ComponentProps<'button'> & VariantProps<typeof v>) => <button className={cn(v({ variant, size }), className)} {...p} />
