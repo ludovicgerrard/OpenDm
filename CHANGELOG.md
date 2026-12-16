@@ -6,6 +6,14 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.1] — 2026-12-16
+
+### Changed
+- **Header "Settings" is now an icon** — the text label in the top-right nav is
+  replaced by a gear (lucide `Settings`) button matching the bell's styling
+  (icon-only, `bg-accent` when active, `aria-label`/`title` kept for tooling and
+  screen readers).
+
 ## [1.2.0] — 2026-12-14
 
 ### Added

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Link2, ArrowDown, Bell } from 'lucide-react'
+import { Link2, ArrowDown, Bell, Settings } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { useStore } from '@/store/useStore'
@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 // Home needs no nav entry (it is the index route); the header's right cell is
 // the notification bell (analyze popup) + Settings.
-const nav = [{ to: '/settings', label: 'Settings' }]
+const nav = [{ to: '/settings', label: 'Settings', Icon: Settings }]
 
 // Boot skeleton: mimics the Home list rows (fade-in container + pulsing bars).
 // RULE: fade/pulse only — never `slide-in-from-*` inside a scroll container (§8 flicker).
@@ -90,9 +90,10 @@ export default function App() {
               {batchCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{batchCount}</span>}
             </button>
           </div>
-          {nav.map(n => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => cn('relative rounded-md px-3 py-1.5 text-sm transition-colors', isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
-              {({ isActive }) => <>{n.label}<span className={cn('absolute inset-x-3 -bottom-[13px] h-0.5 origin-left rounded bg-primary transition-transform duration-300', isActive ? 'scale-x-100' : 'scale-x-0')} /></>}
+          {nav.map(({ to, label, Icon }) => (
+            <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}
+              className={({ isActive }) => cn('grid place-items-center rounded-md p-2 transition-colors', isActive ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
+              <Icon className="size-5" />
             </NavLink>
           ))}
         </nav>
