@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Link2, ArrowDown, Bell, Settings } from 'lucide-react'
+import { Link2, ArrowDown, Bell, Settings, ArrowLeft } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { useStore } from '@/store/useStore'
@@ -42,6 +42,9 @@ export default function App() {
   const batchCount = useStore(s => s.batch.length)
   const [popupOpen, setPopupOpen] = useState(false)
   const [url, setUrl] = useState(''); const loc = useLocation()
+  // Settings replaces the whole header with a back button (no link box / bell / gear).
+  const onSettings = loc.pathname.startsWith('/settings')
+  const pathRef = useRef(loc.pathname); pathRef.current = loc.pathname
   // auto download lives in the header (left cell, where the wordmark was) —
   // always visible, mirrors Settings → Downloads; per-card countdowns start
   // on ready cards when it is on (store.setAuto)
@@ -50,8 +53,13 @@ export default function App() {
   const seenBatch = useRef(0)
   useEffect(() => { void boot() }, [boot])
   useEffect(() => {
-    if (batchAdded > seenBatch.current) { seenBatch.current = batchAdded; setPopupOpen(true) }
+    if (batchAdded > seenBatch.current) {
+      seenBatch.current = batchAdded
+      // no bell on Settings — don't pop the analyze modal over the back bar
+      if (!pathRef.current.startsWith('/settings')) setPopupOpen(true)
+    }
   }, [batchAdded])
+  useEffect(() => { if (onSettings) setPopupOpen(false) }, [onSettings])
   // modal dismissal: Escape closes (click-outside is on the backdrop above)
   useEffect(() => {
     if (!popupOpen) return
@@ -72,6 +80,15 @@ export default function App() {
   }
   return (
     <div className="flex h-screen flex-col">
+      {onSettings ? (
+        // Settings has no global header: the back button IS its header bar.
+        <header className="flex items-center border-b bg-card/80 px-5 py-3 backdrop-blur">
+          <NavLink to="/" aria-label="Back to downloads" title="Back to downloads"
+            className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
+            <ArrowLeft className="size-5" />Back to downloads
+          </NavLink>
+        </header>
+      ) : (
       <header className="grid grid-cols-[1fr_minmax(0,34rem)_1fr] items-center gap-4 border-b bg-card/80 px-5 py-3 backdrop-blur">
         <label className="flex w-fit cursor-pointer items-center gap-2 text-sm" title="Start each download automatically 5 s after analysis">
           <Switch checked={auto} onCheckedChange={v => void setAuto(v === true)} aria-label="Auto download" />
@@ -98,6 +115,7 @@ export default function App() {
           ))}
         </nav>
       </header>
+      )}
       <main key={loc.pathname} className="min-h-0 flex-1 overflow-hidden animate-in fade-in duration-200">
         {ready ? <Outlet /> : <BootSkeleton />}
       </main>

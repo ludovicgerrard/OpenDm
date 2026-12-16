@@ -6,6 +6,14 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.2] — 2026-12-16
+
+### Changed
+- **Settings has its own back bar** — the global header (auto-download switch,
+  link box, bell and gear) is hidden on `/settings`; a single *← Back to
+  downloads* button returns to the download list. The analyze popup no longer
+  opens over the Settings page.
+
 ## [1.2.1] — 2026-12-16
 
 ### Changed
