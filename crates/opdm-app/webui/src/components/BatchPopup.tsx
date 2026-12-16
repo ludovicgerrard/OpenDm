@@ -71,24 +71,24 @@ function BatchCard({ it }: { it: BatchItem }) {
 
   return (
     <div className="animate-in fade-in rounded-lg border bg-card duration-300">
-      <div className="flex items-center gap-3 p-3">
+      <div className="flex items-center gap-2 p-3">
         <div className="grid aspect-video w-28 shrink-0 place-items-center overflow-hidden rounded-md bg-secondary text-muted-foreground">
           {thumb && imgOk
             ? <img src={thumb} alt="" className="size-full object-cover" onError={() => setImgOk(false)} />
             : <Video className="size-6" />}
         </div>
-        <div className="min-w-0 flex-1 space-y-1">
+        <div className="min-w-0 flex-1 space-y-2">
           <p className="truncate font-medium" title={label}>{label}</p>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
             {it.status === 'waiting' && <><Clock className="size-3.5" />Waiting</>}
             {it.status === 'parsing' && <><Loader2 className="size-3.5 animate-spin" />Analyzing…</>}
             {it.status === 'starting' && <><Loader2 className="size-3.5 animate-spin" />Adding…</>}
-            {it.status === 'started' && (!it.jobState || it.jobState === 1) && <span className="flex items-center gap-1.5 text-ok"><Check className="size-3.5" />Added to downloads</span>}
+            {it.status === 'started' && (!it.jobState || it.jobState === 1) && <span className="flex items-center gap-2 text-ok"><Check className="size-3.5" />Added to downloads</span>}
             {it.status === 'started' && it.jobState === 2 && <><Loader2 className="size-3.5 animate-spin" />Downloading…</>}
             {it.status === 'started' && it.jobState === 3 && <><Pause className="size-3.5" />Paused</>}
-            {it.status === 'started' && it.jobState === 4 && <span className="flex items-center gap-1.5 text-ok"><Check className="size-3.5" />Completed</span>}
-            {it.status === 'started' && it.jobState === 5 && <span className="flex items-center gap-1.5 text-destructive"><TriangleAlert className="size-3.5 shrink-0" />Download failed</span>}
-            {it.status === 'error' && <span className="flex min-w-0 items-center gap-1.5 text-destructive"><TriangleAlert className="size-3.5 shrink-0" /><span className="truncate">{it.error}</span></span>}
+            {it.status === 'started' && it.jobState === 4 && <span className="flex items-center gap-2 text-ok"><Check className="size-3.5" />Completed</span>}
+            {it.status === 'started' && it.jobState === 5 && <span className="flex items-center gap-2 text-destructive"><TriangleAlert className="size-3.5 shrink-0" />Download failed</span>}
+            {it.status === 'error' && <span className="flex min-w-0 items-center gap-2 text-destructive"><TriangleAlert className="size-3.5 shrink-0" /><span className="truncate">{it.error}</span></span>}
             {ready && meta && <span className="truncate">{meta}</span>}
           </div>
           {counting && (
@@ -100,7 +100,7 @@ function BatchCard({ it }: { it: BatchItem }) {
             </div>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           {counting && <Button size="sm" variant="outline" onClick={() => edit({ deadline: null })}>Cancel</Button>}
           {ready && !counting && <Button size="sm" onClick={() => void startItem(it.id)} disabled={!it.name.trim()}><Download />Download</Button>}
           {it.status === 'started' && it.jobId && it.jobState === 2 &&
@@ -116,20 +116,20 @@ function BatchCard({ it }: { it: BatchItem }) {
       <div className={cn('grid transition-[grid-template-rows] duration-300', it.open && ready ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
         <div className="min-h-0 overflow-hidden">
           {ready && info && (
-            <div className="space-y-5 border-t p-4">
+            <div className="space-y-3 border-t p-3">
               {info.kind === 'ytdlp' && <div className="space-y-2">
                 <Label>Quality</Label>
                 <div className="grid gap-2" role="radiogroup">
                   {rows.map((r, i) => { const I = kindIcon[r.note === 'audio' ? 'audio' : 'video']; return (
                     <button key={i} role="radio" aria-checked={(Number(it.fmt) || 0) === i} onClick={() => edit({ fmt: String(i) })}
-                      className={cn('flex items-center gap-3 rounded-lg border bg-card px-4 py-2.5 text-left text-xs transition-all hover:border-primary/50', (Number(it.fmt) || 0) === i && 'border-primary bg-primary/5 ring-2 ring-primary/20')}>
+                      className={cn('flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-left text-xs transition-all hover:border-primary/50', (Number(it.fmt) || 0) === i && 'border-primary bg-primary/5 ring-2 ring-primary/20')}>
                       <I className="size-4 text-muted-foreground" />
                       <span className="flex-1 font-medium">{r.label}</span>
                       <span className="text-muted-foreground">{r.approx ? '~' : ''}{bytes(r.size)}</span>
                     </button>) })}
                 </div>
               </div>}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor={`n-${it.id}`}>File name</Label>
                   <Input id={`n-${it.id}`} value={it.name} onChange={e => patchItem(it.id, { name: e.target.value, nameDirty: true, deadline: null })} />
@@ -141,7 +141,7 @@ function BatchCard({ it }: { it: BatchItem }) {
                   <Input id={`d-${it.id}`} value={it.dir} readOnly title="All downloads go to the downloads folder (Settings → General)" />
                 </div>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-secondary px-4 py-3 text-xs">
+              <div className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2 text-xs">
                 <span className="text-muted-foreground">Estimated size</span>
                 <span className="font-medium">{selRow?.approx ? '~' : ''}{size ? bytes(size) : '—'}</span>
               </div>
@@ -180,11 +180,11 @@ export function BatchPopup() {
   if (!active) return null
   return (
     <div className="overflow-hidden rounded-xl border bg-card shadow-xl animate-in fade-in duration-200">
-      <div className="flex items-end gap-1 border-b bg-secondary/50 px-2 pt-2">
-        <div className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto">
+      <div className="flex items-end gap-2 border-b bg-secondary/50 px-2 pt-2">
+        <div className="flex min-w-0 flex-1 items-end gap-2 overflow-x-auto">
           {batch.map(it => (
             <div key={it.id} onClick={() => setActiveId(it.id)} title={tabTitle(it)}
-              className={cn('flex shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border border-b-0 px-2.5 py-1.5 text-xs',
+              className={cn('flex shrink-0 cursor-pointer items-center gap-2 rounded-t-md border border-b-0 px-2 py-2 text-xs',
                 it.id === active.id ? 'border-border bg-card font-medium' : 'border-transparent text-muted-foreground hover:bg-accent/60')}>
               <span className="max-w-28 truncate">{tabTitle(it)}</span>
               {it.status === 'parsing' || it.status === 'starting'
@@ -192,14 +192,14 @@ export function BatchPopup() {
                 : it.status === 'error' && <TriangleAlert className="size-3 shrink-0 text-destructive" />}
               <button aria-label="Close tab" title="Close tab" disabled={it.status === 'starting'}
                 onClick={e => { e.stopPropagation(); removeItem(it.id) }}
-                className="rounded p-0.5 opacity-60 transition-opacity hover:opacity-100 disabled:pointer-events-none">
+                className="rounded p-1 opacity-60 transition-opacity hover:opacity-100 disabled:pointer-events-none">
                 <X className="size-3.5" />
               </button>
             </div>
           ))}
         </div>
-        {readyCards.length > 1 && <Button size="sm" variant="outline" className="mb-1 shrink-0" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />All ({readyCards.length})</Button>}
-        <Button size="sm" variant="ghost" className="mb-1 shrink-0" onClick={clearBatch}>Clear</Button>
+        {readyCards.length > 1 && <Button size="sm" variant="outline" className="mb-2 shrink-0" onClick={() => readyCards.forEach(c => void startItem(c.id))}><Download />All ({readyCards.length})</Button>}
+        <Button size="sm" variant="ghost" className="mb-2 shrink-0" onClick={clearBatch}>Clear</Button>
       </div>
       <div className="max-h-[62vh] overflow-y-auto p-2">
         <BatchCard key={active.id} it={active} />

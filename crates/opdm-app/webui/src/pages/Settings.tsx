@@ -21,9 +21,9 @@ const tabs = [
 const Group = ({ title, children }: { title?: string; children: React.ReactNode }) => (
   <section className="space-y-2">{title && <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>}<div className="divide-y rounded-lg border bg-card">{children}</div></section>)
 const Row = ({ label, hint, children, stack }: { label: string; hint?: string; children: React.ReactNode; stack?: boolean }) => (
-  <div className={cn('gap-4 px-4 py-3', stack ? 'space-y-2' : 'flex items-center justify-between')}><div className="min-w-0"><Label>{label}</Label>{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>{children}</div>)
+  <div className={cn('gap-2 px-3 py-2', stack ? 'space-y-2' : 'flex items-center justify-between')}><div className="min-w-0"><Label>{label}</Label>{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>{children}</div>)
 function Seg<T extends string>({ value, options, onChange, disabled }: { value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
-  return <div className={cn('inline-flex rounded-md bg-secondary p-0.5', disabled && 'opacity-50 pointer-events-none')}>{options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} className={cn('rounded px-3 py-1 text-xs transition-all', value === v ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{l}</button>)}</div>
+  return <div className={cn('inline-flex rounded-md bg-secondary p-1', disabled && 'opacity-50 pointer-events-none')}>{options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} className={cn('rounded px-3 py-1 text-xs transition-all', value === v ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{l}</button>)}</div>
 }
 const Sel = ({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) => (
   <select value={value} onChange={e => onChange(e.target.value)} className="h-9 rounded-md border bg-card px-2 text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>)
@@ -32,22 +32,22 @@ function ToolCard({ t, i, anyBusy }: { t: Tool; i: number; anyBusy: boolean }) {
   const { installTool } = useStore()
   const installing = t.status === 'installing'; const missing = t.status === 'missing'
   return (
-    <div style={{ animationDelay: `${i * 70}ms` }} className="animate-in fade-in fill-mode-backwards space-y-3 rounded-lg border bg-card p-4 duration-500">
-      <div className="flex items-start gap-3">
-        <div className={cn('mt-0.5 grid size-9 shrink-0 place-items-center rounded-md transition-colors duration-300', missing ? 'bg-destructive/10 text-destructive' : t.status === 'outdated' ? 'bg-warn/15 text-warn' : t.status === 'error' ? 'bg-destructive/10 text-destructive' : 'bg-ok/15 text-ok')}>
+    <div style={{ animationDelay: `${i * 70}ms` }} className="animate-in fade-in fill-mode-backwards space-y-2 rounded-lg border bg-card p-3 duration-500">
+      <div className="flex items-start gap-2">
+        <div className={cn('mt-1 grid size-9 shrink-0 place-items-center rounded-md transition-colors duration-300', missing ? 'bg-destructive/10 text-destructive' : t.status === 'outdated' ? 'bg-warn/15 text-warn' : t.status === 'error' ? 'bg-destructive/10 text-destructive' : 'bg-ok/15 text-ok')}>
           {installing ? <Loader2 className="size-5 animate-spin" /> : missing ? <PackageX className="size-5" /> : t.status === 'outdated' ? <ArrowUpCircle className="size-5" /> : t.status === 'error' ? <CircleAlert className="size-5" /> : <CheckCircle2 className="size-5" />}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{t.name}</span>
-            <span className={cn('rounded-full px-2 py-0.5 text-xs', t.required ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground')}>{t.required ? 'Required' : 'Optional'}</span>
-            {t.custom && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">Custom path</span>}</div>
+            <span className={cn('rounded-full px-2 py-1 text-xs', t.required ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground')}>{t.required ? 'Required' : 'Optional'}</span>
+            {t.custom && <span className="rounded-full bg-secondary px-2 py-1 text-xs text-muted-foreground">Custom path</span>}</div>
           <p className="text-xs text-muted-foreground">{t.description}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {installing ? (t.progress != null ? `Downloading… ${Math.round(t.progress)}%` : 'Downloading…') : missing ? 'Not installed' : t.status === 'error' ? t.error : `Version ${t.version ?? '?'}, installed`}
           </p>
-          {t.path && !installing && <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground" title={t.path}>{t.path}</p>}
+          {t.path && !installing && <p className="mt-1 truncate font-mono text-xs text-muted-foreground" title={t.path}>{t.path}</p>}
         </div>
-        <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
           {(missing || t.status === 'error') && <Button size="sm" disabled={installing} onClick={() => void installTool(t.id)}><Download />Download</Button>}
           {!installing && t.status === 'installed' && t.canUpdate && <Button size="sm" disabled={anyBusy} onClick={() => void installTool(t.id, 'update')}><ArrowUpCircle />Update</Button>}
           {CAP.toolLatestCheck && t.status === 'installed' && <Button size="sm" variant="outline" disabled={installing} onClick={() => void useStore.getState().checkTool(t.id)}><RefreshCw />Check</Button>}
@@ -115,20 +115,20 @@ export default function SettingsPage() {
 
   return (
     <div className="grid h-full grid-cols-[13.5rem_1fr]">
-      <nav className="space-y-0.5 border-r bg-card/50 p-3">
+      <nav className="space-y-2 border-r bg-card/50 p-3">
         {tabs.map(({ id, label, Icon }) => (
-          <button key={id} onClick={() => setTab(id)} className={cn('relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs transition-colors', tab === id ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground')}>
+          <button key={id} onClick={() => setTab(id)} className={cn('relative flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-xs transition-colors', tab === id ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground')}>
             <span className={cn('absolute inset-y-1.5 left-0 w-0.5 rounded bg-primary transition-transform duration-300', tab === id ? 'scale-y-100' : 'scale-y-0')} />
             <Icon className="size-4" />{label}
             {id === 'tools' && missingRequired > 0 && <span className="ml-auto grid size-5 place-items-center rounded-full bg-destructive text-xs text-white">{missingRequired}</span>}
           </button>))}
       </nav>
-      <div className="scroll-y relative min-h-0"><div key={tab} className="mx-auto max-w-2xl animate-in fade-in space-y-6 p-6 pb-20 duration-200">
+      <div className="scroll-y relative min-h-0"><div key={tab} className="mx-auto max-w-2xl animate-in fade-in space-y-3 p-4 pb-20 duration-200">
         {tab === 'tools' && <>
           <div><h1 className="text-xs font-semibold">Tools</h1>
             <p className="text-xs text-muted-foreground">Needed for YouTube and other video sites. Plain HTTP and HLS downloads work without them.</p></div>
-          {missingRequired > 0 && <div className="flex items-center gap-2 rounded-lg border px-4 py-3 text-xs text-muted-foreground animate-in fade-in"><CircleAlert className="size-4" />YouTube links need yt-dlp{missingRequired > 1 ? ' (and the other missing tools below)' : ''}.</div>}
-          <div className="space-y-3">{tools.map((t, i) => <ToolCard key={t.id} t={t} i={i} anyBusy={anyBusy} />)}</div>
+          {missingRequired > 0 && <div className="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs text-muted-foreground animate-in fade-in"><CircleAlert className="size-4" />YouTube links need yt-dlp{missingRequired > 1 ? ' (and the other missing tools below)' : ''}.</div>}
+          <div className="space-y-2">{tools.map((t, i) => <ToolCard key={t.id} t={t} i={i} anyBusy={anyBusy} />)}</div>
           <Group title="Release channel">
             <Row label="yt-dlp channel" hint="Applies on the next install/update"><Seg value={channel} disabled={anyBusy} onChange={v => void setChannel(v as Channel)} options={[['stable', 'Stable'], ['nightly', 'Nightly'], ['master', 'Master']]} /></Row>
           </Group>
@@ -162,7 +162,7 @@ export default function SettingsPage() {
           </Group>
           {CAP.filenameTemplate && <Group title="File name template">
             <Row label="Template" stack><Input className="font-mono text-xs" value={s.filenameTemplate} onChange={e => set({ filenameTemplate: e.target.value })} />
-              <div className="flex flex-wrap gap-1.5">{vars.map(v => <button key={v} onClick={() => set({ filenameTemplate: s.filenameTemplate + `%(${v})s` })} className="rounded-full bg-secondary px-2.5 py-0.5 font-mono text-xs transition-colors hover:bg-accent">{v}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{vars.map(v => <button key={v} onClick={() => set({ filenameTemplate: s.filenameTemplate + `%(${v})s` })} className="rounded-full bg-secondary px-2 py-1 font-mono text-xs transition-colors hover:bg-accent">{v}</button>)}</div>
               <p className="text-xs text-muted-foreground">Result: <span className="text-foreground">{preview}</span></p></Row>
           </Group>}
         </>}
@@ -209,18 +209,18 @@ export default function SettingsPage() {
             <Row label="App data folder" hint="Settings, jobs and tools live next to OpenDM.exe"><span className="text-xs text-muted-foreground">Portable — next to the app</span></Row>
             {CAP.appUpdate && <Row label="Updates" hint={upd || 'Signed updates from GitHub Releases'}><Button variant="outline" disabled={updBusy} onClick={() => void checkUpdates()}>{updBusy ? <Loader2 className="animate-spin" /> : <RefreshCw />}Check for updates</Button></Row>}
           </Group>
-          {CAP.cli && <Group title="Command line"><div className="p-4"><pre className="overflow-auto rounded-md bg-secondary p-3 font-mono text-xs leading-relaxed">{`opendm --url "https://example.com/video" \\
+          {CAP.cli && <Group title="Command line"><div className="p-3"><pre className="overflow-auto rounded-md bg-secondary p-3 font-mono text-xs leading-relaxed">{`opendm --url "https://example.com/video" \\
   --cookies "/path/cookies.txt" --dir "/path/downloads" \\
   --yt-dlp-path "/path/yt-dlp" --deno-path "/path/deno"`}</pre></div></Group>}
         </>}
       </div>
         {/* save bar: save_settings needs all five values, validated, on explicit Save (§7.3) */}
-        <div className={cn('pointer-events-none sticky bottom-0 flex justify-end p-4 transition-all', dirty && 'pointer-events-auto')}>
-          {dirty && <div className="flex items-center gap-3 rounded-lg border bg-card p-3 pl-4 text-xs shadow-lg animate-in fade-in">
+        <div className={cn('pointer-events-none sticky bottom-0 flex justify-end p-3 transition-all', dirty && 'pointer-events-auto')}>
+          {dirty && <div className="flex items-center gap-2 rounded-lg border bg-card p-3 pl-3 text-xs shadow-lg animate-in fade-in">
             <span className={cn(!valid && 'text-destructive')}>{!valid ? 'Fix: port 1024–65535, segments 1–16, folder required.' : 'Unsaved changes'}</span>
             <Button size="sm" disabled={!valid} onClick={() => void save()}>Save</Button>
           </div>}
-          {note && <div className="absolute bottom-full right-4 mb-2 rounded-lg border bg-card px-4 py-2 text-xs shadow-lg animate-in fade-in">{note}</div>}
+          {note && <div className="absolute bottom-full right-4 mb-2 rounded-lg border bg-card px-3 py-2 text-xs shadow-lg animate-in fade-in">{note}</div>}
         </div>
       </div>
     </div>)

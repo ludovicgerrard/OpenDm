@@ -6,6 +6,13 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.4] — 2026-12-16
+
+### Changed
+- **Consistent component spacing** — cards, rows and controls use 12 px padding,
+  page content 16 px, and gaps/margins/stacks 8 px. Functional exceptions stay
+  (input icon offsets, sticky save-bar clearance, modal offset, compact rows).
+
 ## [1.2.3] — 2026-12-16
 
 ### Changed

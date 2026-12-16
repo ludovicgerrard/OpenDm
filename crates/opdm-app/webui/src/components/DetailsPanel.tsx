@@ -34,11 +34,11 @@ export function DetailsPanel() {
   }
   const doRemove = (deleteFiles: boolean) => { setConfirmDel(false); void remove([d.id], deleteFiles) }
   return (
-    <div key={d.id} className="scroll-y flex h-full animate-in fade-in flex-col gap-3 p-4 duration-200">
-      <div className="flex flex-wrap items-center gap-3">
+    <div key={d.id} className="scroll-y flex h-full animate-in fade-in flex-col gap-2 p-3 duration-200">
+      <div className="flex flex-wrap items-center gap-2">
         <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">{fullName(d)}</h2>
         <StatusBadge status={d.status} />
-        <div className="flex gap-1.5">
+        <div className="flex gap-2">
           <Button size="sm" variant="outline" disabled={d.status !== 'completed'} onClick={() => void api.openFile(d.id)}><ExternalLink />Open</Button>
           <Button size="sm" variant="outline" onClick={() => void api.openFolder(d.id)}><FolderOpen />Open folder</Button>
           {live ? <Button size="sm" variant="outline" onClick={() => void api.pause(d.id)}><Pause />Pause</Button>
@@ -46,7 +46,7 @@ export function DetailsPanel() {
           <Button size="sm" variant="outline" disabled={!CAP.retry} onClick={() => void api.retry(d.id)}><RotateCw />Retry</Button>
           {!confirmDel
             ? <Button size="sm" variant="destructive" onClick={() => setConfirmDel(true)}><Trash2 />Delete</Button>
-            : <span className="flex items-center gap-1.5 text-xs animate-in fade-in">
+            : <span className="flex items-center gap-2 text-xs animate-in fade-in">
                 <span className="text-muted-foreground">Also delete the file?</span>
                 <Button size="sm" variant="outline" onClick={() => doRemove(false)}>Keep file</Button>
                 <Button size="sm" variant="destructive" onClick={() => doRemove(true)}>Delete both</Button>
@@ -55,18 +55,18 @@ export function DetailsPanel() {
         </div>
       </div>
       <div>
-        <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
+        <div className="mb-2 flex justify-between text-xs text-muted-foreground">
           <span>{p.toFixed(1)}%</span>
           <span>{isYtdlp ? (d.status === 'merging' ? 'Merging streams' : 'Downloading') : d.segments.length > 1 ? `${d.segments.length} segments` : 'Single stream'}</span>
         </div>
         <SegmentedBar segments={d.segments} value={p} indeterminate={indet} live={live} className="h-2.5" />
         {d.error && <p className="mt-2 text-xs text-destructive">{d.error}</p>}
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-xs">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
         {rows.map(([k, v]) => <Fragment key={k}><dt className="text-muted-foreground">{k}</dt><dd className="truncate" title={v}>{v}</dd></Fragment>)}
       </dl>
       <div>
-        <button onClick={openLog} className="flex items-center gap-1 text-xs font-medium"><ChevronDown className={cn('size-4 transition-transform duration-300', !logOpen && '-rotate-90')} />Log ({log?.length ?? 0})</button>
+        <button onClick={openLog} className="flex items-center gap-2 text-xs font-medium"><ChevronDown className={cn('size-4 transition-transform duration-300', !logOpen && '-rotate-90')} />Log ({log?.length ?? 0})</button>
         <div className={cn('grid transition-[grid-template-rows] duration-300', logOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
           <pre className="mt-2 max-h-48 min-h-0 overflow-auto rounded-md bg-secondary p-3 font-mono text-xs leading-relaxed">
             {!isYtdlp ? 'No log for this download type.' : (log?.join('\n') || 'No output yet.')}

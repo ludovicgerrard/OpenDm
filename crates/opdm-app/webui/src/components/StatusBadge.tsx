@@ -11,5 +11,5 @@ const meta: Record<Status, { label: string; cls: string; Icon: typeof Dl }> = {
 }
 export function StatusBadge({ status }: { status: Status }) {
   const { label, cls, Icon } = meta[status]
-  return <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors duration-300', cls)}><Icon className={cn('size-3', status === 'downloading' && 'animate-bounce')} />{label}</span>
+  return <span className={cn('inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs font-medium transition-colors duration-300', cls)}><Icon className={cn('size-3', status === 'downloading' && 'animate-bounce')} />{label}</span>
 }
