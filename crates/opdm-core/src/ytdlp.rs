@@ -1044,6 +1044,8 @@ pub fn apply_progress(jc: &JobCore, postprocess: bool, v: &Value) -> (u64, u64, 
         jc.total.store(total, Ordering::Relaxed);
     }
     jc.done.store(done, Ordering::Relaxed);
-    jc.speed_bits.store(speed, Ordering::Relaxed);
+    // speed_bits is shared with the HTTP ticker and always read with
+    // f64::from_bits — store the f64 bit pattern, not the raw u64 bytes/s.
+    jc.speed_bits.store((speed as f64).to_bits(), Ordering::Relaxed);
     (done, total, speed as f64)
 }

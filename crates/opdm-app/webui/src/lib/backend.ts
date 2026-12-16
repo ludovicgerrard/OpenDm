@@ -82,11 +82,14 @@ export function mapJob(j: RawJob | RawDetail, prev?: Download, bootIndex?: numbe
   const status = j.state === 2 && j.stage === 'merging' ? 'merging' : STATUS[j.state]
   const dot = j.name.lastIndexOf('.')
   const hasExt = j.kind !== 'ytdlp' && dot > 0 && j.name.length - dot <= 6
+  // progress events carry the EMA-smoothed speed; the 1.5 s list poll and
+  // 600 ms details poll must not overwrite it with the raw instantaneous value.
+  const speed = prev?.status === 'downloading' && j.speed > 1 ? prev.speed : j.speed
   return {
     id: j.id, url: j.url, dir: j.folder, kind: (j.kind || 'range') as Download['kind'],
     name: hasExt ? j.name.slice(0, dot) : j.name, ext: hasExt ? j.name.slice(dot + 1) : '',
-    size: j.total, downloaded: j.done, speed: j.speed,
-    eta: j.speed > 1 && j.total > j.done ? (j.total - j.done) / j.speed : undefined,
+    size: j.total, downloaded: j.done, speed,
+    eta: speed > 1 && j.total > j.done ? (j.total - j.done) / speed : undefined,
     status, error: j.error ?? undefined, source: host(j.url),
     segments: prev?.segments ?? [], logs: [],
     referer: 'referer' in j ? j.referer : undefined,

@@ -6,6 +6,15 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.8] — 2026-12-16
+
+### Fixed
+- **YouTube download speed in the detail panel** — yt-dlp progress now stores
+  its speed as an f64 bit pattern like the HTTP ticker, so the 1.5 s list and
+  600 ms details polls no longer overwrite the real speed with a near-zero
+  value. Progress events are EMA-smoothed (0.7/0.3), with transient
+  "Unknown B/s" keeping the last known speed; ETA uses the smoothed value.
+
 ## [1.2.7] — 2026-12-16
 
 ### Changed

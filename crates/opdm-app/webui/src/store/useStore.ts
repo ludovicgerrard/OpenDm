@@ -463,9 +463,16 @@ export const useStore = create<S>()(persist((set, get) => ({
 
   applyJobEvent: (p) => {
     if (p.type === 'progress') {
+      // yt-dlp emits one raw speed per second (HTTP already smooths in Rust).
+      // EMA here keeps the detail panel readable; a transient 0 ("Unknown B/s")
+      // keeps the last known value instead of flashing 0 B/s.
+      const prev = get().downloads.find(d => d.id === p.id)
+      const speed = p.speed > 1 && prev && prev.speed > 1
+        ? prev.speed * 0.7 + p.speed * 0.3
+        : p.speed > 1 ? p.speed : (prev?.speed ?? 0)
       get().patch(p.id, {
-        downloaded: p.done, size: p.total, speed: p.speed,
-        eta: p.speed > 1 && p.total > p.done ? (p.total - p.done) / p.speed : undefined,
+        downloaded: p.done, size: p.total, speed,
+        eta: speed > 1 && p.total > p.done ? (p.total - p.done) / speed : undefined,
       })
     } else {
       // unknown ids are ignored — the next poll adds the row (§4.5)
