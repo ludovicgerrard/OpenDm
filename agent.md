@@ -499,9 +499,8 @@ npm run build --prefix crates/opdm-app/webui
 cargo build -p opdm-app --target x86_64-pc-windows-gnu   # Finished `dev` profile ... in ~6s
 
 # 3. launch: run the exe from the build folder as a BACKGROUND shell
-#    (harness: shell tool with background: true, timeout 3600000 or larger)
+#    (harness: shell tool with background: true, timeout 86400000 = 24h)
 ./target/x86_64-pc-windows-gnu/debug/OpenDM.exe
-#    The shell may exit immediately; the Windows process stays alive on its own.
 
 # 4. verify (tasklist can lag right after launch; engine.log is authoritative)
 powershell.exe -NoProfile -Command "Get-Process -Name OpenDM | Select-Object Id,Path,Responding,MainWindowTitle"
@@ -515,8 +514,10 @@ Gotchas (all observed, do not rediscover):
   kills it (SIGTERM) without ever starting the app — even with stdio redirected.
   `powershell.exe -Command "Start-Process '$EXE'"` on a UNC path fails with
   "operation was canceled by the user". Neither is needed.
-- A bare `./OpenDM.exe` under a short `timeout N` (e.g. `timeout 8`) dies when
-  the timeout kills the command — always launch in the background.
+- **The app dies with its host shell.** A bare `./OpenDM.exe` under `timeout 8`
+  dies when the timeout kills it; a background shell also kills OpenDM when the
+  harness times that shell out (SIGTERM) — observed at `timeout 3600000`.
+  Use a 24 h timeout and, on a timeout notification, relaunch.
 - If the running app came from an installed/release copy
   (`AppData\Local\OpenDM`), kill it first: the single-instance plugin just
   focuses that old window, so you would inspect a stale exe.
