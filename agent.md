@@ -470,7 +470,8 @@ About page must show the NEW version (verify it like a checksum).
    `tauri.conf.json → frontendDist: "webui/dist"`, and there is **no `devUrl`**,
    so a stale/missing `dist/` ships a stale/blank UI.
 2. `cargo build --release --target x86_64-pc-windows-gnu` (mingw linker from
-   `.cargo/config.toml`). `tauri` has no custom-protocol feature toggling here.
+   `.cargo/config.toml`) **only when shipping**. For local runs use the fast
+   dev build in §9.2. `tauri` has no custom-protocol feature toggling here.
 3. `capabilities/default.json` (`windows:["main"]`, `permissions:["core:default"]`)
    is **required**: without it the compiled `capabilities.json` is `{}` and
    `plugin:event|listen` is denied — the frontend awaits its listeners in `boot()`
@@ -478,7 +479,51 @@ About page must show the NEW version (verify it like a checksum).
    needed permissions; core plugins do. Any new plugin (e.g. dialog for B4) must
    be added to this file.
 
-### 9.2 Deploy
+### 9.2 Fast local run (debug) — DEFAULT for "launch / run the app"
+
+**Do not rebuild release or deploy just to see the app.** A release build
+(LTO + strip) takes minutes; the dev target is incremental (only `opdm-app`
+recompiles, ~5–7 s) and runs straight from `target/`. This is the loop used by
+previous sessions — use it every time unless the task explicitly ships a
+release.
+
+```bash
+# 0. after ANY frontend change: dist is embedded at compile time (§9.1)
+npm run build --prefix crates/opdm-app/webui
+
+# 1. kill the old instance — Windows locks the exe, and the host can linger
+/mnt/c/Windows/System32/taskkill.exe /IM OpenDM.exe /F 2>&1
+/mnt/c/Windows/System32/taskkill.exe /IM OpenDMMsgHost.exe /F 2>&1
+
+# 2. incremental dev build — NO --release
+cargo build -p opdm-app --target x86_64-pc-windows-gnu   # Finished `dev` profile ... in ~6s
+
+# 3. launch: run the exe from the build folder as a BACKGROUND shell
+#    (harness: shell tool with background: true, timeout 3600000 or larger)
+./target/x86_64-pc-windows-gnu/debug/OpenDM.exe
+#    The shell may exit immediately; the Windows process stays alive on its own.
+
+# 4. verify (tasklist can lag right after launch; engine.log is authoritative)
+powershell.exe -NoProfile -Command "Get-Process -Name OpenDM | Select-Object Id,Path,Responding,MainWindowTitle"
+tail -3 target/x86_64-pc-windows-gnu/debug/logs/engine.log   # look for "engine started, vX.Y.Z"
+```
+
+Gotchas (all observed, do not rediscover):
+
+- **Use the direct background launch in step 3.** `cmd.exe /c start "" "$EXE"`
+  on the `\\wsl.localhost\...` UNC path can hang the shell until its timeout
+  kills it (SIGTERM) without ever starting the app — even with stdio redirected.
+  `powershell.exe -Command "Start-Process '$EXE'"` on a UNC path fails with
+  "operation was canceled by the user". Neither is needed.
+- A bare `./OpenDM.exe` under a short `timeout N` (e.g. `timeout 8`) dies when
+  the timeout kills the command — always launch in the background.
+- If the running app came from an installed/release copy
+  (`AppData\Local\OpenDM`), kill it first: the single-instance plugin just
+  focuses that old window, so you would inspect a stale exe.
+- Debug builds have devtools (F12) and write `logs/engine.log`; release builds
+  have neither. Use release only to verify production behavior (§9.4).
+
+### 9.3 Deploy (release — only when shipping)
 
 ```bash
 /mnt/c/Windows/System32/taskkill.exe /IM OpenDM.exe /F   # Windows locks running exes
@@ -493,7 +538,7 @@ mirrors `extension/` → `<dest>/extension` (rm -rf + cp -r); writes
 `/mnt/c/Users/<windows-user>/OpenDM` — the username is auto-detected at runtime
 (override with `OPENDM_DEST`). Never touches user data.
 
-### 9.3 Verification checklist for any change
+### 9.4 Verification checklist for any change
 
 - `npx tsc --noEmit` + `npm run build` in webui (must be clean)
 - `cargo test -p opdm-core` (10 tests; host-only — the Windows target can't run tests)
