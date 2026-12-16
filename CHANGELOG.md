@@ -6,6 +6,13 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.3] — 2026-12-16
+
+### Changed
+- **One font size across the whole UI** — all text now uses a single 12 px scale;
+  the 10/14/16/18 px variants in the header badge, lists, status pills, details
+  pane and Settings are gone. Body text inherits the same 12 px base size.
+
 ## [1.2.2] — 2026-12-16
 
 ### Changed

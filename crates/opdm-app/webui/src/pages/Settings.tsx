@@ -19,14 +19,14 @@ const tabs = [
 ] as const
 
 const Group = ({ title, children }: { title?: string; children: React.ReactNode }) => (
-  <section className="space-y-2">{title && <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>}<div className="divide-y rounded-lg border bg-card">{children}</div></section>)
+  <section className="space-y-2">{title && <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>}<div className="divide-y rounded-lg border bg-card">{children}</div></section>)
 const Row = ({ label, hint, children, stack }: { label: string; hint?: string; children: React.ReactNode; stack?: boolean }) => (
   <div className={cn('gap-4 px-4 py-3', stack ? 'space-y-2' : 'flex items-center justify-between')}><div className="min-w-0"><Label>{label}</Label>{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>{children}</div>)
 function Seg<T extends string>({ value, options, onChange, disabled }: { value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
-  return <div className={cn('inline-flex rounded-md bg-secondary p-0.5', disabled && 'opacity-50 pointer-events-none')}>{options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} className={cn('rounded px-3 py-1 text-sm transition-all', value === v ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{l}</button>)}</div>
+  return <div className={cn('inline-flex rounded-md bg-secondary p-0.5', disabled && 'opacity-50 pointer-events-none')}>{options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} className={cn('rounded px-3 py-1 text-xs transition-all', value === v ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{l}</button>)}</div>
 }
 const Sel = ({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) => (
-  <select value={value} onChange={e => onChange(e.target.value)} className="h-9 rounded-md border bg-card px-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>)
+  <select value={value} onChange={e => onChange(e.target.value)} className="h-9 rounded-md border bg-card px-2 text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>)
 
 function ToolCard({ t, i, anyBusy }: { t: Tool; i: number; anyBusy: boolean }) {
   const { installTool } = useStore()
@@ -41,7 +41,7 @@ function ToolCard({ t, i, anyBusy }: { t: Tool; i: number; anyBusy: boolean }) {
           <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{t.name}</span>
             <span className={cn('rounded-full px-2 py-0.5 text-xs', t.required ? 'bg-primary/10 text-primary' : 'bg-secondary text-muted-foreground')}>{t.required ? 'Required' : 'Optional'}</span>
             {t.custom && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">Custom path</span>}</div>
-          <p className="text-sm text-muted-foreground">{t.description}</p>
+          <p className="text-xs text-muted-foreground">{t.description}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {installing ? (t.progress != null ? `Downloading… ${Math.round(t.progress)}%` : 'Downloading…') : missing ? 'Not installed' : t.status === 'error' ? t.error : `Version ${t.version ?? '?'}, installed`}
           </p>
@@ -117,7 +117,7 @@ export default function SettingsPage() {
     <div className="grid h-full grid-cols-[13.5rem_1fr]">
       <nav className="space-y-0.5 border-r bg-card/50 p-3">
         {tabs.map(({ id, label, Icon }) => (
-          <button key={id} onClick={() => setTab(id)} className={cn('relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm transition-colors', tab === id ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground')}>
+          <button key={id} onClick={() => setTab(id)} className={cn('relative flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs transition-colors', tab === id ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground')}>
             <span className={cn('absolute inset-y-1.5 left-0 w-0.5 rounded bg-primary transition-transform duration-300', tab === id ? 'scale-y-100' : 'scale-y-0')} />
             <Icon className="size-4" />{label}
             {id === 'tools' && missingRequired > 0 && <span className="ml-auto grid size-5 place-items-center rounded-full bg-destructive text-xs text-white">{missingRequired}</span>}
@@ -125,16 +125,16 @@ export default function SettingsPage() {
       </nav>
       <div className="scroll-y relative min-h-0"><div key={tab} className="mx-auto max-w-2xl animate-in fade-in space-y-6 p-6 pb-20 duration-200">
         {tab === 'tools' && <>
-          <div><h1 className="text-lg font-semibold">Tools</h1>
-            <p className="text-sm text-muted-foreground">Needed for YouTube and other video sites. Plain HTTP and HLS downloads work without them.</p></div>
-          {missingRequired > 0 && <div className="flex items-center gap-2 rounded-lg border px-4 py-3 text-sm text-muted-foreground animate-in fade-in"><CircleAlert className="size-4" />YouTube links need yt-dlp{missingRequired > 1 ? ' (and the other missing tools below)' : ''}.</div>}
+          <div><h1 className="text-xs font-semibold">Tools</h1>
+            <p className="text-xs text-muted-foreground">Needed for YouTube and other video sites. Plain HTTP and HLS downloads work without them.</p></div>
+          {missingRequired > 0 && <div className="flex items-center gap-2 rounded-lg border px-4 py-3 text-xs text-muted-foreground animate-in fade-in"><CircleAlert className="size-4" />YouTube links need yt-dlp{missingRequired > 1 ? ' (and the other missing tools below)' : ''}.</div>}
           <div className="space-y-3">{tools.map((t, i) => <ToolCard key={t.id} t={t} i={i} anyBusy={anyBusy} />)}</div>
           <Group title="Release channel">
             <Row label="yt-dlp channel" hint="Applies on the next install/update"><Seg value={channel} disabled={anyBusy} onChange={v => void setChannel(v as Channel)} options={[['stable', 'Stable'], ['nightly', 'Nightly'], ['master', 'Master']]} /></Row>
           </Group>
         </>}
         {tab === 'general' && <>
-          <h1 className="text-lg font-semibold">General</h1>
+          <h1 className="text-xs font-semibold">General</h1>
           <Group>
             <Row label="Download folder" hint="Where new files are saved">
               {CAP.pickFolder
@@ -151,7 +151,7 @@ export default function SettingsPage() {
           {CAP.restoreQueue && <Group title="Startup"><Row label="Restore the queue after a restart" hint="Unfinished downloads come back paused">{tog('restoreQueue')}</Row></Group>}
         </>}
         {tab === 'downloads' && <>
-          <h1 className="text-lg font-semibold">Downloads</h1>
+          <h1 className="text-xs font-semibold">Downloads</h1>
           <Group>
             <Row label="Segments per file" hint="Parallel connections per HTTP download (1–16)">{num('maxSegments', 1, 16)}</Row>
             {CAP.maxConcurrent && <Row label="Simultaneous downloads">{num('maxConcurrent')}</Row>}
@@ -167,7 +167,7 @@ export default function SettingsPage() {
           </Group>}
         </>}
         {tab === 'network' && <>
-          <h1 className="text-lg font-semibold">Network</h1>
+          <h1 className="text-xs font-semibold">Network</h1>
           <Group>
             {CAP.proxy && <Row label="Proxy" hint="HTTP or SOCKS, leave empty for none"><Input className="w-64" placeholder="socks5://127.0.0.1:1080" value={s.proxy} onChange={e => set({ proxy: e.target.value })} /></Row>}
             <Row label="User agent" hint="Empty uses the default"><Input className="w-64" value={s.userAgent} onChange={e => set({ userAgent: e.target.value })} /></Row>
@@ -179,7 +179,7 @@ export default function SettingsPage() {
           </Group>}
         </>}
         {tab === 'output' && <>
-          <h1 className="text-lg font-semibold">Output</h1>
+          <h1 className="text-xs font-semibold">Output</h1>
           <Group>
             <Row label="Convert to" hint="Re-encode after download (needs FFmpeg)"><Sel value={s.reencode} onChange={v => set({ reencode: v as Reencode })} options={[['none', 'Keep original'], ['mp4', 'MP4'], ['mkv', 'MKV'], ['webm', 'WebM'], ['mp3', 'MP3'], ['aac', 'AAC'], ['flac', 'FLAC']]} /></Row>
             <Row label="Embed subtitles">{tog('embedSubs')}</Row>
@@ -189,11 +189,11 @@ export default function SettingsPage() {
           </Group>
         </>}
         {tab === 'plugins' && <>
-          <div><h1 className="text-lg font-semibold">Plugins</h1><p className="text-sm text-muted-foreground">yt-dlp plugins, installed in OpenDM's own plugin folder.</p></div>
+          <div><h1 className="text-xs font-semibold">Plugins</h1><p className="text-xs text-muted-foreground">yt-dlp plugins, installed in OpenDM's own plugin folder.</p></div>
           <Group>{plugins.map(p => <Row key={p.id} label={p.name} hint={p.description}><Button size="sm" variant={p.installed ? 'outline' : 'default'} disabled={pBusy === p.id} onClick={() => void togglePlugin(p)}>{pBusy === p.id ? <Loader2 className="animate-spin" /> : p.installed ? <Trash2 /> : <Download />}{p.installed ? 'Remove' : 'Install'}</Button></Row>)}</Group>
         </>}
         {tab === 'browser' && <>
-          <div><h1 className="text-lg font-semibold">Browser capture</h1><p className="text-sm text-muted-foreground">Send the current page and its cookies to OpenDM with one click. Cookies never leave your computer.</p></div>
+          <div><h1 className="text-xs font-semibold">Browser capture</h1><p className="text-xs text-muted-foreground">Send the current page and its cookies to OpenDM with one click. Cookies never leave your computer.</p></div>
           <Group>
             <Row label="Capture port" stack hint={`The WebSocket listener is bound once at startup — changing the port needs a restart. Connect the extension to ws://127.0.0.1:${s.capturePort} (subprotocol plugin.v3.opendm.local).`}>
               <Input type="number" className="w-32" min={1024} max={65535} value={s.capturePort} onChange={e => set({ capturePort: Number(e.target.value) })} />
@@ -203,10 +203,10 @@ export default function SettingsPage() {
           </Group>
         </>}
         {tab === 'about' && <>
-          <h1 className="text-lg font-semibold">About</h1>
+          <h1 className="text-xs font-semibold">About</h1>
           <Group>
-            <Row label="OpenDM version"><span className="text-sm text-muted-foreground">{version}</span></Row>
-            <Row label="App data folder" hint="Settings, jobs and tools live next to OpenDM.exe"><span className="text-sm text-muted-foreground">Portable — next to the app</span></Row>
+            <Row label="OpenDM version"><span className="text-xs text-muted-foreground">{version}</span></Row>
+            <Row label="App data folder" hint="Settings, jobs and tools live next to OpenDM.exe"><span className="text-xs text-muted-foreground">Portable — next to the app</span></Row>
             {CAP.appUpdate && <Row label="Updates" hint={upd || 'Signed updates from GitHub Releases'}><Button variant="outline" disabled={updBusy} onClick={() => void checkUpdates()}>{updBusy ? <Loader2 className="animate-spin" /> : <RefreshCw />}Check for updates</Button></Row>}
           </Group>
           {CAP.cli && <Group title="Command line"><div className="p-4"><pre className="overflow-auto rounded-md bg-secondary p-3 font-mono text-xs leading-relaxed">{`opendm --url "https://example.com/video" \\
@@ -216,11 +216,11 @@ export default function SettingsPage() {
       </div>
         {/* save bar: save_settings needs all five values, validated, on explicit Save (§7.3) */}
         <div className={cn('pointer-events-none sticky bottom-0 flex justify-end p-4 transition-all', dirty && 'pointer-events-auto')}>
-          {dirty && <div className="flex items-center gap-3 rounded-lg border bg-card p-3 pl-4 text-sm shadow-lg animate-in fade-in">
+          {dirty && <div className="flex items-center gap-3 rounded-lg border bg-card p-3 pl-4 text-xs shadow-lg animate-in fade-in">
             <span className={cn(!valid && 'text-destructive')}>{!valid ? 'Fix: port 1024–65535, segments 1–16, folder required.' : 'Unsaved changes'}</span>
             <Button size="sm" disabled={!valid} onClick={() => void save()}>Save</Button>
           </div>}
-          {note && <div className="absolute bottom-full right-4 mb-2 rounded-lg border bg-card px-4 py-2 text-sm shadow-lg animate-in fade-in">{note}</div>}
+          {note && <div className="absolute bottom-full right-4 mb-2 rounded-lg border bg-card px-4 py-2 text-xs shadow-lg animate-in fade-in">{note}</div>}
         </div>
       </div>
     </div>)

@@ -122,7 +122,7 @@ function BatchCard({ it }: { it: BatchItem }) {
                 <div className="grid gap-2" role="radiogroup">
                   {rows.map((r, i) => { const I = kindIcon[r.note === 'audio' ? 'audio' : 'video']; return (
                     <button key={i} role="radio" aria-checked={(Number(it.fmt) || 0) === i} onClick={() => edit({ fmt: String(i) })}
-                      className={cn('flex items-center gap-3 rounded-lg border bg-card px-4 py-2.5 text-left text-sm transition-all hover:border-primary/50', (Number(it.fmt) || 0) === i && 'border-primary bg-primary/5 ring-2 ring-primary/20')}>
+                      className={cn('flex items-center gap-3 rounded-lg border bg-card px-4 py-2.5 text-left text-xs transition-all hover:border-primary/50', (Number(it.fmt) || 0) === i && 'border-primary bg-primary/5 ring-2 ring-primary/20')}>
                       <I className="size-4 text-muted-foreground" />
                       <span className="flex-1 font-medium">{r.label}</span>
                       <span className="text-muted-foreground">{r.approx ? '~' : ''}{bytes(r.size)}</span>
@@ -141,7 +141,7 @@ function BatchCard({ it }: { it: BatchItem }) {
                   <Input id={`d-${it.id}`} value={it.dir} readOnly title="All downloads go to the downloads folder (Settings → General)" />
                 </div>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-secondary px-4 py-3 text-sm">
+              <div className="flex items-center justify-between rounded-lg bg-secondary px-4 py-3 text-xs">
                 <span className="text-muted-foreground">Estimated size</span>
                 <span className="font-medium">{selRow?.approx ? '~' : ''}{size ? bytes(size) : '—'}</span>
               </div>

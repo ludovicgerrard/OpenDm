@@ -84,13 +84,13 @@ export default function App() {
         // Settings has no global header: the back button IS its header bar.
         <header className="flex items-center border-b bg-card/80 px-5 py-3 backdrop-blur">
           <NavLink to="/" aria-label="Back to downloads" title="Back to downloads"
-            className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
+            className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
             <ArrowLeft className="size-5" />Back to downloads
           </NavLink>
         </header>
       ) : (
       <header className="grid grid-cols-[1fr_minmax(0,34rem)_1fr] items-center gap-4 border-b bg-card/80 px-5 py-3 backdrop-blur">
-        <label className="flex w-fit cursor-pointer items-center gap-2 text-sm" title="Start each download automatically 5 s after analysis">
+        <label className="flex w-fit cursor-pointer items-center gap-2 text-xs" title="Start each download automatically 5 s after analysis">
           <Switch checked={auto} onCheckedChange={v => void setAuto(v === true)} aria-label="Auto download" />
           Auto download
         </label>
@@ -104,7 +104,7 @@ export default function App() {
             <button type="button" aria-label="New downloads" title="New downloads" onClick={() => setPopupOpen(o => !o)}
               className={cn('relative rounded-md p-2 transition-colors', popupOpen && batchCount > 0 ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
               <Bell className="size-5" />
-              {batchCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">{batchCount}</span>}
+              {batchCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">{batchCount}</span>}
             </button>
           </div>
           {nav.map(({ to, label, Icon }) => (

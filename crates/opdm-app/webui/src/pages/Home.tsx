@@ -24,13 +24,13 @@ export default function Home() {
             <div className="animate-in zoom-in-95 fade-in duration-500">
               <Inbox className="mx-auto mb-3 size-10 text-muted-foreground" strokeWidth={1.25} />
               <p className="font-medium">Nothing downloaded yet</p>
-              <p className="mt-1 text-sm text-muted-foreground">Paste a link in the bar above to analyze it — downloads will appear here.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Paste a link in the bar above to analyze it — downloads will appear here.</p>
               <p className="mt-1 text-xs text-muted-foreground">New links wait in the bell popup (header, top right).</p>
             </div>
           </div>
         ) : (
           <div className="flex h-full flex-col">
-            <div className={cn('flex h-11 items-center gap-3 border-b px-4 text-sm transition-colors', selected.length ? 'bg-accent' : 'bg-card')}>
+            <div className={cn('flex h-11 items-center gap-3 border-b px-4 text-xs transition-colors', selected.length ? 'bg-accent' : 'bg-card')}>
               <Checkbox checked={all ? true : selected.length ? 'indeterminate' : false} onCheckedChange={toggleAll} aria-label="Select all" />
               <span className="text-muted-foreground">{selected.length ? `${selected.length} selected` : `${downloads.length} downloads`}</span>
               <div className="ml-auto flex items-center gap-2">
@@ -46,7 +46,7 @@ export default function Home() {
                 const indet = d.status === 'downloading' && d.size === 0 // total unknown yet (§2)
                 return (
                   <div key={d.id} onClick={() => setActive(d.id)} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                    className={cn('group grid cursor-pointer items-center gap-x-4 border-b px-4 text-sm transition-colors animate-in fade-in fill-mode-backwards hover:bg-accent/50', compactHome ? 'py-1 text-xs' : 'py-2.5', cols, activeId === d.id && 'bg-accent shadow-[inset_3px_0_0_var(--primary)]')}>
+                    className={cn('group grid cursor-pointer items-center gap-x-4 border-b px-4 text-xs transition-colors animate-in fade-in fill-mode-backwards hover:bg-accent/50', compactHome ? 'py-1' : 'py-2.5', cols, activeId === d.id && 'bg-accent shadow-[inset_3px_0_0_var(--primary)]')}>
                     <Checkbox checked={selected.includes(d.id)} onClick={e => e.stopPropagation()} onCheckedChange={() => toggle(d.id)} aria-label={`Select ${d.name}`} />
                     <div className="min-w-0"><div className="truncate font-medium">{fullName(d)}</div>{!compactHome && <div className="truncate text-xs text-muted-foreground">{d.source ?? d.url}</div>}</div>
                     <span className="text-muted-foreground">{d.size ? bytes(d.size) : '—'}</span>
