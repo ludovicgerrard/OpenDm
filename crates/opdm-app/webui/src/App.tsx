@@ -17,7 +17,7 @@ const SKEL_COLS = 'grid-cols-[2rem_minmax(0,2fr)_6rem_9rem_minmax(8rem,1fr)_2.5r
 function BootSkeleton() {
   return (
     <div className="scroll-y h-full animate-in fade-in duration-200" aria-busy="true">
-      <div className="h-11 border-b bg-card" />
+      <div className="h-12 border-b bg-card" />
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className={cn('grid items-center gap-x-3 border-b px-3 py-2 animate-pulse', SKEL_COLS)}>
           <div className="size-4 rounded border" />
@@ -84,7 +84,7 @@ export default function App() {
         // Settings has no global header: the back button IS its header bar.
         <header className="flex items-center border-b bg-card/80 px-4 py-2 backdrop-blur">
           <NavLink to="/" aria-label="Back to downloads" title="Back to downloads"
-            className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
+            className="inline-flex h-8 items-center gap-2 rounded-md px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
             <ArrowLeft className="size-5" />Back to downloads
           </NavLink>
         </header>
@@ -96,7 +96,7 @@ export default function App() {
         </label>
         <form onSubmit={submit} className="group relative">
           <Link2 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
-          <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a link to download" className="h-10 rounded-full pl-9 pr-10 transition-shadow focus-visible:shadow-[0_0_0_4px_color-mix(in_oklch,var(--primary)_15%,transparent)]" />
+          <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a link to download" className="h-8 rounded-full pl-9 pr-10 transition-shadow focus-visible:shadow-[0_0_0_4px_color-mix(in_oklch,var(--primary)_15%,transparent)]" />
           <button type="submit" aria-label="Analyze link" className={cn('absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-primary text-primary-foreground transition-all', url ? 'scale-100 opacity-100' : 'scale-75 opacity-0 pointer-events-none')}><ArrowDown className="size-4 -rotate-90" /></button>
         </form>
         <nav className="flex items-start justify-end gap-2">

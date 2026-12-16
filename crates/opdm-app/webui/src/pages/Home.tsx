@@ -30,7 +30,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="flex h-full flex-col">
-            <div className={cn('flex h-11 items-center gap-2 border-b px-3 text-xs transition-colors', selected.length ? 'bg-accent' : 'bg-card')}>
+            <div className={cn('flex h-8 items-center gap-2 border-b px-3 text-xs transition-colors', selected.length ? 'bg-accent' : 'bg-card')}>
               <Checkbox checked={all ? true : selected.length ? 'indeterminate' : false} onCheckedChange={toggleAll} aria-label="Select all" />
               <span className="text-muted-foreground">{selected.length ? `${selected.length} selected` : `${downloads.length} downloads`}</span>
               <div className="ml-auto flex items-center gap-2">

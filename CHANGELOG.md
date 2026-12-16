@@ -6,6 +6,14 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.6] — 2026-12-16
+
+### Changed
+- **Tighter chrome** — the header is 48 px tall (was 56) and the select-all /
+  Compact bar is 32 px (was 44); the boot skeleton matches the new header.
+- **Smaller switches** — 16×28 px with a 12 px thumb, applied to Auto download,
+  Compact view and all Settings toggles.
+
 ## [1.2.5] — 2026-12-16
 
 ### Changed
