@@ -39,18 +39,18 @@ export function DetailsPanel() {
         <h2 className="min-w-0 flex-1 truncate text-xs font-semibold">{fullName(d)}</h2>
         <StatusBadge status={d.status} />
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" disabled={d.status !== 'completed'} onClick={() => void api.openFile(d.id)}><ExternalLink />Open</Button>
-          <Button size="sm" variant="outline" onClick={() => void api.openFolder(d.id)}><FolderOpen />Open folder</Button>
-          {live ? <Button size="sm" variant="outline" onClick={() => void api.pause(d.id)}><Pause />Pause</Button>
-            : d.status === 'paused' ? <Button size="sm" variant="outline" onClick={() => void api.resume(d.id)}><Play />Resume</Button> : null}
-          <Button size="sm" variant="outline" disabled={!CAP.retry} onClick={() => void api.retry(d.id)}><RotateCw />Retry</Button>
+          <Button size="xs" variant="outline" disabled={d.status !== 'completed'} onClick={() => void api.openFile(d.id)}><ExternalLink />Open</Button>
+          <Button size="xs" variant="outline" onClick={() => void api.openFolder(d.id)}><FolderOpen />Open folder</Button>
+          {live ? <Button size="xs" variant="outline" onClick={() => void api.pause(d.id)}><Pause />Pause</Button>
+            : d.status === 'paused' ? <Button size="xs" variant="outline" onClick={() => void api.resume(d.id)}><Play />Resume</Button> : null}
+          <Button size="xs" variant="outline" disabled={!CAP.retry} onClick={() => void api.retry(d.id)}><RotateCw />Retry</Button>
           {!confirmDel
-            ? <Button size="sm" variant="destructive" onClick={() => setConfirmDel(true)}><Trash2 />Delete</Button>
+            ? <Button size="xs" variant="destructive" onClick={() => setConfirmDel(true)}><Trash2 />Delete</Button>
             : <span className="flex items-center gap-2 text-xs animate-in fade-in">
                 <span className="text-muted-foreground">Also delete the file?</span>
-                <Button size="sm" variant="outline" onClick={() => doRemove(false)}>Keep file</Button>
-                <Button size="sm" variant="destructive" onClick={() => doRemove(true)}>Delete both</Button>
-                <Button size="sm" variant="ghost" onClick={() => setConfirmDel(false)}>Cancel</Button>
+                <Button size="xs" variant="outline" onClick={() => doRemove(false)}>Keep file</Button>
+                <Button size="xs" variant="destructive" onClick={() => doRemove(true)}>Delete both</Button>
+                <Button size="xs" variant="ghost" onClick={() => setConfirmDel(false)}>Cancel</Button>
               </span>}
         </div>
       </div>

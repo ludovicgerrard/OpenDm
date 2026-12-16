@@ -97,19 +97,19 @@ export default function App() {
         <form onSubmit={submit} className="group relative">
           <Link2 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
           <Input value={url} onChange={e => setUrl(e.target.value)} placeholder="Paste a link to download" className="h-10 rounded-full pl-9 pr-10 transition-shadow focus-visible:shadow-[0_0_0_4px_color-mix(in_oklch,var(--primary)_15%,transparent)]" />
-          <button type="submit" aria-label="Analyze link" className={cn('absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-primary text-primary-foreground transition-all', url ? 'scale-100 opacity-100' : 'scale-75 opacity-0 pointer-events-none')}><ArrowDown className="size-4 -rotate-90" /></button>
+          <button type="submit" aria-label="Analyze link" className={cn('absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-primary text-primary-foreground transition-all', url ? 'scale-100 opacity-100' : 'scale-75 opacity-0 pointer-events-none')}><ArrowDown className="size-4 -rotate-90" /></button>
         </form>
         <nav className="flex items-start justify-end gap-2">
           <div className="relative">
             <button type="button" aria-label="New downloads" title="New downloads" onClick={() => setPopupOpen(o => !o)}
-              className={cn('relative rounded-md p-2 transition-colors', popupOpen && batchCount > 0 ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
+              className={cn('relative grid size-8 place-items-center rounded-md transition-colors', popupOpen && batchCount > 0 ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
               <Bell className="size-5" />
               {batchCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground">{batchCount}</span>}
             </button>
           </div>
           {nav.map(({ to, label, Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} aria-label={label} title={label}
-              className={({ isActive }) => cn('grid place-items-center rounded-md p-2 transition-colors', isActive ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
+              className={({ isActive }) => cn('grid size-8 place-items-center rounded-md transition-colors', isActive ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground')}>
               <Icon className="size-5" />
             </NavLink>
           ))}

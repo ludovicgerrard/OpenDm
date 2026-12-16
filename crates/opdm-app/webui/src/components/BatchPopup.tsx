@@ -110,7 +110,7 @@ function BatchCard({ it }: { it: BatchItem }) {
           <Button size="sm" variant="outline" disabled={!ready} aria-expanded={it.open} onClick={() => patchItem(it.id, { open: !it.open })}>
             Details<ChevronDown className={cn('transition-transform duration-300', it.open && 'rotate-180')} />
           </Button>
-          <Button size="icon" variant="ghost" className="size-8" aria-label="Remove" disabled={it.status === 'starting'} onClick={() => removeItem(it.id)}><X /></Button>
+          <Button size="icon" variant="ghost" aria-label="Remove" disabled={it.status === 'starting'} onClick={() => removeItem(it.id)}><X /></Button>
         </div>
       </div>
       <div className={cn('grid transition-[grid-template-rows] duration-300', it.open && ready ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>

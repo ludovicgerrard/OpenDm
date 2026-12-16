@@ -52,7 +52,7 @@ export default function Home() {
                     <span className="text-muted-foreground">{d.size ? bytes(d.size) : '—'}</span>
                     <StatusBadge status={d.status} />
                     <div className="flex items-center gap-2"><SegmentedBar segments={d.segments} value={p} indeterminate={indet} live={d.status === 'downloading'} className="flex-1" /><span className="w-10 text-right text-xs text-muted-foreground">{indet ? '—' : `${Math.round(p)}%`}</span></div>
-                    <Button size="icon" variant="ghost" className={cn('opacity-60 transition-opacity group-hover:opacity-100', compactHome ? 'size-7' : 'size-8')} aria-label="Open folder" onClick={e => { e.stopPropagation(); api.openFolder(d.id) }}><FolderOpen /></Button>
+                    <Button size="icon" variant="ghost" className="opacity-60 transition-opacity group-hover:opacity-100" aria-label="Open folder" onClick={e => { e.stopPropagation(); api.openFolder(d.id) }}><FolderOpen /></Button>
                   </div>)
               })}
             </div>

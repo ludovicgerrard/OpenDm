@@ -23,7 +23,7 @@ const Group = ({ title, children }: { title?: string; children: React.ReactNode 
 const Row = ({ label, hint, children, stack }: { label: string; hint?: string; children: React.ReactNode; stack?: boolean }) => (
   <div className={cn('gap-2 px-3 py-2', stack ? 'space-y-2' : 'flex items-center justify-between')}><div className="min-w-0"><Label>{label}</Label>{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>{children}</div>)
 function Seg<T extends string>({ value, options, onChange, disabled }: { value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean }) {
-  return <div className={cn('inline-flex rounded-md bg-secondary p-1', disabled && 'opacity-50 pointer-events-none')}>{options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} className={cn('rounded px-3 py-1 text-xs transition-all', value === v ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{l}</button>)}</div>
+  return <div className={cn('inline-flex rounded-md bg-secondary p-1', disabled && 'opacity-50 pointer-events-none')}>{options.map(([v, l]) => <button key={v} onClick={() => onChange(v)} className={cn('h-8 rounded px-3 text-xs transition-all', value === v ? 'bg-card font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>{l}</button>)}</div>
 }
 const Sel = ({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) => (
   <select value={value} onChange={e => onChange(e.target.value)} className="h-9 rounded-md border bg-card px-2 text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>)
@@ -51,8 +51,8 @@ function ToolCard({ t, i, anyBusy }: { t: Tool; i: number; anyBusy: boolean }) {
           {(missing || t.status === 'error') && <Button size="sm" disabled={installing} onClick={() => void installTool(t.id)}><Download />Download</Button>}
           {!installing && t.status === 'installed' && t.canUpdate && <Button size="sm" disabled={anyBusy} onClick={() => void installTool(t.id, 'update')}><ArrowUpCircle />Update</Button>}
           {CAP.toolLatestCheck && t.status === 'installed' && <Button size="sm" variant="outline" disabled={installing} onClick={() => void useStore.getState().checkTool(t.id)}><RefreshCw />Check</Button>}
-          {CAP.toolCustomPath && <Button size="icon" variant="ghost" className="size-8" aria-label="Choose existing binary" disabled={installing} onClick={() => void useStore.getState().browseTool(t.id)}><FolderOpen /></Button>}
-          {CAP.toolRemove && !missing && <Button size="icon" variant="ghost" className="size-8 text-destructive" aria-label="Remove" disabled={installing} onClick={() => void useStore.getState().removeTool(t.id)}><Trash2 /></Button>}
+          {CAP.toolCustomPath && <Button size="icon" variant="ghost" aria-label="Choose existing binary" disabled={installing} onClick={() => void useStore.getState().browseTool(t.id)}><FolderOpen /></Button>}
+          {CAP.toolRemove && !missing && <Button size="icon" variant="ghost" className="text-destructive" aria-label="Remove" disabled={installing} onClick={() => void useStore.getState().removeTool(t.id)}><Trash2 /></Button>}
         </div>
       </div>
       {installing && <div className="h-1.5 overflow-hidden rounded-full bg-secondary"><div className={cn('h-full rounded-full bg-primary transition-[width] duration-300', t.progress == null && 'bar-live w-1/3')} style={{ width: `${t.progress ?? 100}%` }} /></div>}

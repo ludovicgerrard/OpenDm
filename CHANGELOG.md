@@ -6,6 +6,13 @@ All notable changes to OpenDM are documented here. The format follows
 deploy so the running exe always reports its true version (About page,
 engine.log, exe metadata — all read the workspace version from `Cargo.toml`).
 
+## [1.2.5] — 2026-12-16
+
+### Changed
+- **Uniform button sizes** — all action buttons render at 32 px (32×32 icon
+  buttons), including the header bell/gear; the detail-panel toolbar uses a
+  compact 24 px variant.
+
 ## [1.2.4] — 2026-12-16
 
 ### Changed
